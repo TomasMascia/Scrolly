@@ -1,0 +1,1212 @@
+"use client";
+
+import React, { createContext, useContext, useEffect, useMemo, useState, useCallback } from "react";
+import type {
+  Game,
+  GameWithStats,
+  Profile,
+  PublicProfileBundle,
+  Review,
+  ToastNotice,
+  UserGroup,
+} from "@/types/scrolly";
+import {
+  INITIAL_GAMES,
+  INITIAL_COMMUNITY_REVIEWS,
+  DEFAULT_LOCAL_PROFILE,
+  createDefaultGroups,
+  slugify,
+} from "@/lib/catalog";
+import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
+
+const STORAGE_KEYS = {
+  games: "scrolly_local_games_v1",
+  reviews: "scrolly_local_reviews_v1",
+  profile: "scrolly_local_profile_v1",
+  groups: "scrolly_local_groups_v1",
+  loggedIn: "scrolly_local_logged_in_v1",
+  bannerPosPrefix: "scrolly_banner_pos_",
+  onboardingPrefix: "scrolly_onboarded_",
+};
+
+function compressImageToDataUrl(file: File, kind: "avatar" | "banner"): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("No se pudo leer la imagen."));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("Formato de imagen no válido."));
+      img.onload = () => {
+        const maxWidth = kind === "avatar" ? 360 : 1280;
+        const maxHeight = kind === "avatar" ? 360 : 640;
+        let { width, height } = img;
+        const scale = Math.min(1, maxWidth / width, maxHeight / height);
+        width = Math.max(1, Math.round(width * scale));
+        height = Math.max(1, Math.round(height * scale));
+
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          resolve(String(reader.result));
+          return;
+        }
+        ctx.drawImage(img, 0, 0, width, height);
+        const quality = kind === "avatar" ? 0.84 : 0.78;
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function translateAuthError(message: string): string {
+  const m = message.toLowerCase();
+  if (m.includes("invalid login credentials")) {
+    return "Correo o contraseña incorrectos. Revisá tus datos e intentá de nuevo.";
+  }
+  if (m.includes("email not confirmed")) {
+    return "Todavía falta confirmar tu cuenta. Revisá tu casilla de Gmail (y spam) y hacé clic en el enlace de confirmación.";
+  }
+  if (m.includes("user already registered") || m.includes("already been registered")) {
+    return "Ya existe una cuenta registrada con ese correo. Probá iniciar sesión.";
+  }
+  if (m.includes("password should be at least")) {
+    return "La contraseña debe tener al menos 6 caracteres.";
+  }
+  if (m.includes("rate limit") || m.includes("too many requests")) {
+    return "Demasiados intentos seguidos. Esperá un minuto y volvé a intentar.";
+  }
+  if (m.includes("provider is not enabled")) {
+    return "El inicio de sesión con Google todavía no está activado en tu panel de Supabase (Authentication → Providers → Google).";
+  }
+  return message;
+}
+
+interface AddGameInput {
+  title: string;
+  genre: string[];
+  price: number;
+  image: string;
+  trailer?: string;
+  description?: string;
+}
+
+interface ScrollyContextValue {
+  mode: "supabase" | "local";
+  loading: boolean;
+  isAuthenticated: boolean;
+  profile: Profile | null;
+  games: GameWithStats[];
+  reviews: Review[];
+  groups: UserGroup[];
+  notify: (message: string, type?: ToastNotice["type"]) => void;
+  getGameBySlug: (slug: string) => GameWithStats | undefined;
+  getGameById: (id: number) => GameWithStats | undefined;
+  // Auth
+  signInWithGoogle: () => Promise<{ error?: string }>;
+  signInWithEmail: (email: string, password: string) => Promise<{ error?: string }>;
+  signUpWithEmail: (
+    email: string,
+    password: string,
+    displayName: string
+  ) => Promise<{ error?: string; needsEmailConfirmation?: boolean }>;
+  resetPassword: (email: string) => Promise<{ error?: string }>;
+  signInDemo: (name?: string, email?: string) => void;
+  signOut: () => Promise<void>;
+  // Catalog
+  addGame: (input: AddGameInput) => Promise<{ game?: Game; error?: string }>;
+  // Reviews (1 to 10 with star)
+  upsertReview: (gameId: number, rating: number, title: string, body: string) => Promise<{ error?: string }>;
+  deleteReview: (reviewId: string) => Promise<void>;
+  // Custom Groups
+  createGroup: (name: string, description?: string, isPublic?: boolean) => Promise<{ group?: UserGroup; error?: string }>;
+  renameGroup: (groupId: string, name: string, description?: string) => Promise<void>;
+  toggleGroupVisibility: (groupId: string) => Promise<void>;
+  deleteGroup: (groupId: string) => Promise<void>;
+  toggleGameInGroup: (groupId: string, gameId: number) => Promise<void>;
+  // Custom Profile & Showcase
+  checkUsernameAvailable: (username: string) => Promise<boolean>;
+  updateProfile: (
+    patch: Partial<
+      Pick<
+        Profile,
+        | "displayName"
+        | "username"
+        | "bio"
+        | "avatarUrl"
+        | "bannerUrl"
+        | "bannerPosition"
+        | "showcaseTitle"
+        | "onboardingCompleted"
+      >
+    >
+  ) => Promise<{ error?: string }>;
+  uploadProfileMedia: (file: File, kind: "avatar" | "banner") => Promise<{ url?: string; error?: string }>;
+  toggleFeaturedGame: (gameId: number) => Promise<void>;
+  reorderFeaturedGames: (nextIds: number[]) => Promise<void>;
+  toggleFeaturedReview: (reviewId: string) => Promise<void>;
+  // Public Profiles
+  fetchPublicProfile: (username: string) => Promise<PublicProfileBundle | null>;
+}
+
+const ScrollyContext = createContext<ScrollyContextValue | null>(null);
+
+export function ScrollyProvider({ children }: { children: React.ReactNode }) {
+  const supabaseReady = isSupabaseConfigured();
+  const mode: "supabase" | "local" = supabaseReady ? "supabase" : "local";
+
+  const [loading, setLoading] = useState(true);
+  const [rawGames, setRawGames] = useState<Game[]>(INITIAL_GAMES);
+  const [reviews, setReviews] = useState<Review[]>(INITIAL_COMMUNITY_REVIEWS);
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [groups, setGroups] = useState<UserGroup[]>([]);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [toasts, setToasts] = useState<ToastNotice[]>([]);
+
+  const notify = useCallback((message: string, type: ToastNotice["type"] = "success") => {
+    const id = Date.now() + Math.floor(Math.random() * 1000);
+    setToasts((prev) => [...prev.slice(-2), { id, message, type }]);
+    setTimeout(() => {
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+    }, 3600);
+  }, []);
+
+  const hydrateSupabase = useCallback(async () => {
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) return;
+
+    setLoading(true);
+    try {
+      const [{ data: gamesRows }, { data: reviewsRows }, { data: sessionData }] = await Promise.all([
+        supabase
+          .from("games")
+          .select("*")
+          .order("home_order", { ascending: true, nullsFirst: false })
+          .order("id", { ascending: true }),
+        supabase
+          .from("reviews")
+          .select("id, user_id, game_id, rating, title, body, created_at, profiles(display_name, username, avatar_url)")
+          .order("created_at", { ascending: false }),
+        supabase.auth.getSession(),
+      ]);
+
+      if (gamesRows && gamesRows.length > 0) {
+        setRawGames(
+          gamesRows.map((g) => ({
+            id: Number(g.id),
+            slug: g.slug,
+            title: g.title,
+            genre: g.genre ?? [],
+            price: Number(g.price ?? 0),
+            image: g.image,
+            banner: g.banner,
+            trailer: g.trailer,
+            description: g.description,
+            isHero: Boolean(g.is_hero),
+            homeOrder: g.home_order,
+          }))
+        );
+      }
+
+      if (reviewsRows) {
+        setReviews(
+          reviewsRows.map((r) => {
+            const prof = Array.isArray(r.profiles) ? r.profiles[0] : r.profiles;
+            return {
+              id: r.id,
+              userId: r.user_id,
+              authorName: prof?.display_name ?? "Jugador",
+              authorUsername: prof?.username ?? "jugador",
+              authorAvatar: prof?.avatar_url ?? null,
+              gameId: Number(r.game_id),
+              rating: Number(r.rating),
+              title: r.title ?? "",
+              body: r.body,
+              createdAt: r.created_at,
+            };
+          })
+        );
+      }
+
+      const authUser = sessionData.session?.user ?? null;
+      if (authUser) {
+        setIsAuthenticated(true);
+
+        // 1. Obtener o asegurar fila en public.profiles (a prueba de race conditions)
+        let { data: profRow } = await supabase
+          .from("profiles")
+          .select("*")
+          .eq("id", authUser.id)
+          .maybeSingle();
+
+        if (!profRow) {
+          const emailPrefix = (authUser.email ?? "player").split("@")[0];
+          const cleanBase = slugify(emailPrefix).replace(/-/g, "_").slice(0, 14) || "player";
+          const fallbackUsername = `${cleanBase}_${authUser.id.replace(/-/g, "").slice(0, 5)}`;
+          const fallbackName =
+            authUser.user_metadata?.full_name ||
+            authUser.user_metadata?.name ||
+            emailPrefix ||
+            "Jugador";
+          const fallbackAvatar =
+            authUser.user_metadata?.avatar_url || authUser.user_metadata?.picture || null;
+
+          const { data: insertedProf } = await supabase
+            .from("profiles")
+            .upsert(
+              {
+                id: authUser.id,
+                username: fallbackUsername,
+                display_name: fallbackName,
+                avatar_url: fallbackAvatar,
+              },
+              { onConflict: "id" }
+            )
+            .select("*")
+            .maybeSingle();
+
+          profRow = insertedProf;
+        }
+
+        // 2. Obtener o asegurar grupos base en public.user_groups
+        let { data: groupRows } = await supabase
+          .from("user_groups")
+          .select("*, group_games(game_id)")
+          .eq("user_id", authUser.id)
+          .order("sort_order", { ascending: true })
+          .order("created_at", { ascending: true });
+
+        if (!groupRows || groupRows.length === 0) {
+          await supabase.from("user_groups").insert([
+            { user_id: authUser.id, name: "Quiero jugar", description: "Juegos pendientes en mi radar", is_default: true, is_public: true, sort_order: 1 },
+            { user_id: authUser.id, name: "Jugando", description: "Lo que estoy jugando ahora", is_default: true, is_public: true, sort_order: 2 },
+            { user_id: authUser.id, name: "Jugados", description: "Juegos que ya completé o probé", is_default: true, is_public: true, sort_order: 3 },
+          ]);
+          const reloaded = await supabase
+            .from("user_groups")
+            .select("*, group_games(game_id)")
+            .eq("user_id", authUser.id)
+            .order("sort_order", { ascending: true })
+            .order("created_at", { ascending: true });
+          groupRows = reloaded.data ?? [];
+        }
+
+        if (profRow) {
+          const localBannerPos = Number(
+            localStorage.getItem(`${STORAGE_KEYS.bannerPosPrefix}${authUser.id}`) ?? "50"
+          );
+          const localOnboarded =
+            localStorage.getItem(`${STORAGE_KEYS.onboardingPrefix}${authUser.id}`) === "true";
+
+          const dbBannerPos =
+            typeof profRow.banner_position === "number" ? profRow.banner_position : localBannerPos;
+          const hasAlreadyCustomized = Boolean(
+            profRow.banner_url ||
+              (profRow.bio && profRow.bio.trim().length > 0) ||
+              (profRow.featured_game_ids && profRow.featured_game_ids.length > 0)
+          );
+          const dbOnboarded =
+            typeof profRow.onboarding_completed === "boolean"
+              ? profRow.onboarding_completed
+              : localOnboarded || hasAlreadyCustomized;
+
+          setProfile({
+            id: profRow.id,
+            username: profRow.username,
+            displayName: profRow.display_name,
+            email: authUser.email,
+            bio: profRow.bio ?? "",
+            avatarUrl: profRow.avatar_url ?? null,
+            bannerUrl: profRow.banner_url ?? null,
+            bannerPosition: Number.isFinite(dbBannerPos) ? dbBannerPos : 50,
+            showcaseTitle: profRow.showcase_title ?? "Mis preferidos",
+            featuredGameIds: (profRow.featured_game_ids ?? []).map(Number),
+            featuredReviewIds: profRow.featured_review_ids ?? [],
+            onboardingCompleted: dbOnboarded,
+          });
+        } else {
+          // Respaldo seguro en memoria si faltan permisos GRANT en Supabase, evitando bucles de redirección
+          const emailPrefix = (authUser.email ?? "jugador").split("@")[0];
+          const cleanBase = slugify(emailPrefix).replace(/-/g, "_").slice(0, 14) || "player";
+          setProfile({
+            id: authUser.id,
+            username: `${cleanBase}_${authUser.id.replace(/-/g, "").slice(0, 5)}`,
+            displayName:
+              authUser.user_metadata?.full_name ||
+              authUser.user_metadata?.name ||
+              emailPrefix ||
+              "Jugador",
+            email: authUser.email,
+            bio: "",
+            avatarUrl:
+              authUser.user_metadata?.avatar_url || authUser.user_metadata?.picture || null,
+            bannerUrl: null,
+            bannerPosition: 50,
+            showcaseTitle: "Mis preferidos",
+            featuredGameIds: [],
+            featuredReviewIds: [],
+            onboardingCompleted: false,
+          });
+          notify(
+            "Falta ejecutar supabase/fix_permissions.sql en Supabase para guardar tu perfil en la base.",
+            "error"
+          );
+        }
+
+        if (groupRows) {
+          setGroups(
+            groupRows.map((g) => ({
+              id: g.id,
+              userId: g.user_id,
+              name: g.name,
+              description: g.description ?? "",
+              isDefault: Boolean(g.is_default),
+              isPublic: Boolean(g.is_public),
+              sortOrder: Number(g.sort_order ?? 0),
+              gameIds: (g.group_games ?? []).map((gg: { game_id: number }) => Number(gg.game_id)),
+            }))
+          );
+        }
+      } else {
+        setIsAuthenticated(false);
+        setProfile(null);
+        setGroups([]);
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (mode === "supabase") {
+      hydrateSupabase();
+      const supabase = getSupabaseBrowserClient();
+      if (!supabase) return;
+      const { data: sub } = supabase.auth.onAuthStateChange((event) => {
+        if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED" || event === "TOKEN_REFRESHED") {
+          hydrateSupabase();
+        }
+      });
+      return () => {
+        sub.subscription.unsubscribe();
+      };
+    }
+
+    // Local mode hydration
+    try {
+      const savedGames = localStorage.getItem(STORAGE_KEYS.games);
+      if (savedGames) {
+        const parsed = JSON.parse(savedGames) as Game[];
+        if (Array.isArray(parsed) && parsed.length >= INITIAL_GAMES.length) {
+          setRawGames(parsed);
+        }
+      }
+
+      const savedReviews = localStorage.getItem(STORAGE_KEYS.reviews);
+      if (savedReviews) {
+        setReviews(JSON.parse(savedReviews));
+      }
+
+      const loggedFlag = localStorage.getItem(STORAGE_KEYS.loggedIn);
+      const isLogged = loggedFlag === null ? true : loggedFlag === "true";
+
+      if (isLogged) {
+        const savedProfile = localStorage.getItem(STORAGE_KEYS.profile);
+        const loadedProfile: Profile = savedProfile
+          ? { bannerPosition: 50, onboardingCompleted: true, ...JSON.parse(savedProfile) }
+          : DEFAULT_LOCAL_PROFILE;
+        setProfile(loadedProfile);
+        setIsAuthenticated(true);
+
+        const savedGroups = localStorage.getItem(STORAGE_KEYS.groups);
+        setGroups(savedGroups ? JSON.parse(savedGroups) : createDefaultGroups(loadedProfile.id));
+      }
+    } catch {
+      setProfile(DEFAULT_LOCAL_PROFILE);
+      setGroups(createDefaultGroups(DEFAULT_LOCAL_PROFILE.id));
+      setIsAuthenticated(true);
+    } finally {
+      setLoading(false);
+    }
+  }, [mode, hydrateSupabase]);
+
+  const saveLocal = (key: string, value: unknown) => {
+    if (mode !== "local") return;
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch {
+      // Ignore storage quota errors
+    }
+  };
+
+  // Live community averages (1–10) for every game
+  const games: GameWithStats[] = useMemo(() => {
+    const ratingMap = new Map<number, { sum: number; count: number }>();
+    for (const r of reviews) {
+      const prev = ratingMap.get(r.gameId) ?? { sum: 0, count: 0 };
+      prev.sum += r.rating;
+      prev.count += 1;
+      ratingMap.set(r.gameId, prev);
+    }
+    return rawGames.map((g) => {
+      const stat = ratingMap.get(g.id);
+      const avgRating = stat && stat.count > 0 ? Math.round((stat.sum / stat.count) * 10) / 10 : 0;
+      return {
+        ...g,
+        avgRating,
+        reviewCount: stat?.count ?? 0,
+      };
+    });
+  }, [rawGames, reviews]);
+
+  const getGameBySlug = useCallback((slug: string) => games.find((g) => g.slug === slug), [games]);
+  const getGameById = useCallback((id: number) => games.find((g) => g.id === id), [games]);
+
+  // AUTH
+  const signInWithGoogle = async () => {
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) {
+      return {
+        error:
+          "Todavía no conectaste Supabase en .env.local. Podés usar el acceso local mientras tanto.",
+      };
+    }
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback?next=/perfil`,
+        queryParams: { prompt: "select_account" },
+      },
+    });
+    if (error) return { error: translateAuthError(error.message) };
+    return {};
+  };
+
+  const signInWithEmail = async (email: string, password: string) => {
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) {
+      const name = email.split("@")[0] || "Jugador";
+      signInDemo(name, email);
+      return {};
+    }
+    const { error } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password,
+    });
+    if (error) return { error: translateAuthError(error.message) };
+    await hydrateSupabase();
+    notify("¡Bienvenido de vuelta a Scrolly!");
+    return {};
+  };
+
+  const signUpWithEmail = async (email: string, password: string, displayName: string) => {
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) {
+      const freshProfile: Profile = {
+        ...DEFAULT_LOCAL_PROFILE,
+        displayName: displayName.trim() || email.split("@")[0],
+        username: slugify(displayName.trim() || email.split("@")[0]).replace(/-/g, "_") || "player",
+        email: email.trim(),
+        avatarUrl: null,
+        bannerUrl: null,
+        onboardingCompleted: false,
+      };
+      setProfile(freshProfile);
+      setIsAuthenticated(true);
+      localStorage.setItem(STORAGE_KEYS.loggedIn, "true");
+      saveLocal(STORAGE_KEYS.profile, freshProfile);
+      const initialGroups = createDefaultGroups(freshProfile.id);
+      setGroups(initialGroups);
+      saveLocal(STORAGE_KEYS.groups, initialGroups);
+      return {};
+    }
+
+    const { data, error } = await supabase.auth.signUp({
+      email: email.trim(),
+      password,
+      options: {
+        data: { full_name: displayName.trim() },
+        emailRedirectTo: `${window.location.origin}/auth/callback?next=/perfil?bienvenida=1`,
+      },
+    });
+    if (error) return { error: translateAuthError(error.message) };
+
+    // Si Supabase ya entregó sesión activa (sin exigir confirmación por correo), hidratar de inmediato
+    if (data.session) {
+      await hydrateSupabase();
+      notify("¡Cuenta creada! Ahora elegí tus fotos de perfil.");
+      return { needsEmailConfirmation: false };
+    }
+
+    return { needsEmailConfirmation: true };
+  };
+
+  const resetPassword = async (email: string) => {
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) {
+      return { error: "Disponible cuando conectes Supabase." };
+    }
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: `${window.location.origin}/auth/callback?next=/perfil`,
+    });
+    if (error) return { error: translateAuthError(error.message) };
+    return {};
+  };
+
+  const signInDemo = (name?: string, email?: string) => {
+    const nextProfile: Profile = {
+      ...(profile ?? DEFAULT_LOCAL_PROFILE),
+      displayName: name?.trim() || DEFAULT_LOCAL_PROFILE.displayName,
+      username: slugify(name?.trim() || DEFAULT_LOCAL_PROFILE.username).replace(/-/g, "_") || "player",
+      email: email?.trim() || DEFAULT_LOCAL_PROFILE.email,
+    };
+    setProfile(nextProfile);
+    setIsAuthenticated(true);
+    localStorage.setItem(STORAGE_KEYS.loggedIn, "true");
+    saveLocal(STORAGE_KEYS.profile, nextProfile);
+    if (groups.length === 0) {
+      const initialGroups = createDefaultGroups(nextProfile.id);
+      setGroups(initialGroups);
+      saveLocal(STORAGE_KEYS.groups, initialGroups);
+    }
+  };
+
+  const signOut = async () => {
+    const supabase = getSupabaseBrowserClient();
+    if (supabase) {
+      await supabase.auth.signOut();
+    } else {
+      localStorage.setItem(STORAGE_KEYS.loggedIn, "false");
+    }
+    setIsAuthenticated(false);
+    setProfile(null);
+    setGroups([]);
+    notify("Sesión cerrada.", "info");
+  };
+
+  // CATALOG
+  const addGame = async (input: AddGameInput) => {
+    const slug = slugify(input.title);
+    if (!slug) return { error: "Ingresá un título válido." };
+    if (rawGames.some((g) => g.slug === slug)) {
+      return { error: "Ya existe un juego con ese título en el catálogo." };
+    }
+
+    const supabase = getSupabaseBrowserClient();
+    if (supabase && isAuthenticated) {
+      const { data, error } = await supabase
+        .from("games")
+        .insert({
+          slug,
+          title: input.title.trim(),
+          genre: input.genre,
+          price: input.price,
+          image: input.image.trim(),
+          trailer: input.trailer?.trim() || null,
+          description: input.description?.trim() || null,
+        })
+        .select()
+        .single();
+      if (error) return { error: error.message };
+      const created: Game = {
+        id: Number(data.id),
+        slug: data.slug,
+        title: data.title,
+        genre: data.genre ?? [],
+        price: Number(data.price ?? 0),
+        image: data.image,
+        trailer: data.trailer,
+        description: data.description,
+      };
+      setRawGames((prev) => [...prev, created]);
+      notify(`"${created.title}" agregado al catálogo.`);
+      return { game: created };
+    }
+
+    const nextId = rawGames.reduce((max, g) => Math.max(max, g.id), 0) + 1;
+    const created: Game = {
+      id: nextId,
+      slug,
+      title: input.title.trim(),
+      genre: input.genre,
+      price: input.price,
+      image: input.image.trim(),
+      trailer: input.trailer?.trim() || undefined,
+      description: input.description?.trim() || undefined,
+    };
+    const next = [...rawGames, created];
+    setRawGames(next);
+    saveLocal(STORAGE_KEYS.games, next);
+    notify(`"${created.title}" agregado al catálogo.`);
+    return { game: created };
+  };
+
+  // REVIEWS (1 to 10)
+  const upsertReview = async (gameId: number, rating: number, title: string, body: string) => {
+    if (!profile) return { error: "Iniciá sesión para publicar una reseña." };
+    const safeRating = Math.min(10, Math.max(1, Math.round(rating)));
+
+    const supabase = getSupabaseBrowserClient();
+    if (supabase) {
+      const { data, error } = await supabase
+        .from("reviews")
+        .upsert(
+          {
+            user_id: profile.id,
+            game_id: gameId,
+            rating: safeRating,
+            title: title.trim(),
+            body: body.trim(),
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: "user_id,game_id" }
+        )
+        .select()
+        .single();
+      if (error) return { error: error.message };
+      const nextReview: Review = {
+        id: data.id,
+        userId: profile.id,
+        authorName: profile.displayName,
+        authorUsername: profile.username,
+        authorAvatar: profile.avatarUrl,
+        gameId,
+        rating: safeRating,
+        title: data.title ?? "",
+        body: data.body,
+        createdAt: data.created_at,
+      };
+      setReviews((prev) => [nextReview, ...prev.filter((r) => !(r.userId === profile.id && r.gameId === gameId))]);
+      notify(`Reseña publicada (${safeRating}/10 ★).`);
+      return {};
+    }
+
+    const existing = reviews.find((r) => r.userId === profile.id && r.gameId === gameId);
+    const nextReview: Review = {
+      id: existing?.id ?? `rev-${Date.now()}`,
+      userId: profile.id,
+      authorName: profile.displayName,
+      authorUsername: profile.username,
+      authorAvatar: profile.avatarUrl,
+      gameId,
+      rating: safeRating,
+      title: title.trim(),
+      body: body.trim(),
+      createdAt: new Date().toISOString(),
+    };
+    const next = [nextReview, ...reviews.filter((r) => r.id !== nextReview.id)];
+    setReviews(next);
+    saveLocal(STORAGE_KEYS.reviews, next);
+    notify(`Reseña publicada (${safeRating}/10 ★).`);
+    return {};
+  };
+
+  const deleteReview = async (reviewId: string) => {
+    const supabase = getSupabaseBrowserClient();
+    if (supabase) {
+      await supabase.from("reviews").delete().eq("id", reviewId);
+    }
+    const next = reviews.filter((r) => r.id !== reviewId);
+    setReviews(next);
+    saveLocal(STORAGE_KEYS.reviews, next);
+    notify("Reseña eliminada.", "info");
+  };
+
+  // GROUPS
+  const createGroup = async (name: string, description = "", isPublic = true) => {
+    if (!profile) return { error: "Iniciá sesión para crear grupos." };
+    const cleanName = name.trim();
+    if (!cleanName) return { error: "Poné un nombre para el grupo." };
+
+    const supabase = getSupabaseBrowserClient();
+    if (supabase) {
+      const { data, error } = await supabase
+        .from("user_groups")
+        .insert({
+          user_id: profile.id,
+          name: cleanName,
+          description: description.trim(),
+          is_default: false,
+          is_public: isPublic,
+          sort_order: groups.length + 1,
+        })
+        .select()
+        .single();
+      if (error) return { error: error.message };
+      const created: UserGroup = {
+        id: data.id,
+        userId: data.user_id,
+        name: data.name,
+        description: data.description ?? "",
+        isDefault: false,
+        isPublic: Boolean(data.is_public),
+        sortOrder: data.sort_order,
+        gameIds: [],
+      };
+      setGroups((prev) => [...prev, created]);
+      notify(`Grupo "${cleanName}" creado.`);
+      return { group: created };
+    }
+
+    const created: UserGroup = {
+      id: `grp-${Date.now()}`,
+      userId: profile.id,
+      name: cleanName,
+      description: description.trim(),
+      isDefault: false,
+      isPublic,
+      sortOrder: groups.length + 1,
+      gameIds: [],
+    };
+    const next = [...groups, created];
+    setGroups(next);
+    saveLocal(STORAGE_KEYS.groups, next);
+    notify(`Grupo "${cleanName}" creado.`);
+    return { group: created };
+  };
+
+  const renameGroup = async (groupId: string, name: string, description = "") => {
+    const cleanName = name.trim();
+    if (!cleanName) return;
+    const supabase = getSupabaseBrowserClient();
+    if (supabase) {
+      await supabase
+        .from("user_groups")
+        .update({ name: cleanName, description: description.trim() })
+        .eq("id", groupId);
+    }
+    const next = groups.map((g) =>
+      g.id === groupId ? { ...g, name: cleanName, description: description.trim() } : g
+    );
+    setGroups(next);
+    saveLocal(STORAGE_KEYS.groups, next);
+    notify(`Grupo actualizado a "${cleanName}".`);
+  };
+
+  const toggleGroupVisibility = async (groupId: string) => {
+    const target = groups.find((g) => g.id === groupId);
+    if (!target) return;
+    const nextPublic = !target.isPublic;
+    const supabase = getSupabaseBrowserClient();
+    if (supabase) {
+      await supabase.from("user_groups").update({ is_public: nextPublic }).eq("id", groupId);
+    }
+    const next = groups.map((g) => (g.id === groupId ? { ...g, isPublic: nextPublic } : g));
+    setGroups(next);
+    saveLocal(STORAGE_KEYS.groups, next);
+    notify(nextPublic ? `"${target.name}" ahora es público.` : `"${target.name}" ahora es privado.`, "info");
+  };
+
+  const deleteGroup = async (groupId: string) => {
+    const supabase = getSupabaseBrowserClient();
+    if (supabase) {
+      await supabase.from("user_groups").delete().eq("id", groupId);
+    }
+    const next = groups.filter((g) => g.id !== groupId);
+    setGroups(next);
+    saveLocal(STORAGE_KEYS.groups, next);
+    notify("Grupo eliminado.", "info");
+  };
+
+  const toggleGameInGroup = async (groupId: string, gameId: number) => {
+    const target = groups.find((g) => g.id === groupId);
+    if (!target) return;
+    const exists = target.gameIds.includes(gameId);
+
+    const supabase = getSupabaseBrowserClient();
+    if (supabase) {
+      if (exists) {
+        await supabase.from("group_games").delete().match({ group_id: groupId, game_id: gameId });
+      } else {
+        await supabase.from("group_games").insert({ group_id: groupId, game_id: gameId });
+      }
+    }
+
+    const next = groups.map((g) => {
+      if (g.id !== groupId) return g;
+      return {
+        ...g,
+        gameIds: exists ? g.gameIds.filter((id) => id !== gameId) : [...g.gameIds, gameId],
+      };
+    });
+    setGroups(next);
+    saveLocal(STORAGE_KEYS.groups, next);
+  };
+
+  // PROFILE & SHOWCASE
+  const checkUsernameAvailable = async (rawUsername: string) => {
+    const clean = rawUsername.trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
+    if (clean.length < 3) return false;
+    if (profile && clean === profile.username.toLowerCase()) return true;
+
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) return true;
+
+    const { data } = await supabase
+      .from("profiles")
+      .select("id")
+      .eq("username", clean)
+      .maybeSingle();
+    return !data;
+  };
+
+  const updateProfile = async (
+    patch: Partial<
+      Pick<
+        Profile,
+        | "displayName"
+        | "username"
+        | "bio"
+        | "avatarUrl"
+        | "bannerUrl"
+        | "bannerPosition"
+        | "showcaseTitle"
+        | "onboardingCompleted"
+      >
+    >
+  ) => {
+    if (!profile) return { error: "No hay sesión activa." };
+    const cleanUsername = (patch.username ?? profile.username)
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9_]/g, "");
+
+    const updated: Profile = {
+      ...profile,
+      ...patch,
+      username: cleanUsername || profile.username,
+    };
+
+    try {
+      localStorage.setItem(`${STORAGE_KEYS.bannerPosPrefix}${profile.id}`, String(updated.bannerPosition));
+      if (updated.onboardingCompleted) {
+        localStorage.setItem(`${STORAGE_KEYS.onboardingPrefix}${profile.id}`, "true");
+      }
+    } catch {
+      // ignore
+    }
+
+    const supabase = getSupabaseBrowserClient();
+    if (supabase) {
+      const { error } = await supabase
+        .from("profiles")
+        .update({
+          display_name: updated.displayName,
+          username: updated.username,
+          bio: updated.bio,
+          avatar_url: updated.avatarUrl,
+          banner_url: updated.bannerUrl,
+          showcase_title: updated.showcaseTitle,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", profile.id);
+
+      if (error) {
+        const msg = error.message.toLowerCase().includes("duplicate")
+          ? "Ese nombre de usuario (@) ya está ocupado. Probá otro."
+          : error.message;
+        notify(msg, "error");
+        return { error: msg };
+      }
+
+      // Intentar guardar columnas opcionales v2 si ya existen en la base
+      await supabase
+        .from("profiles")
+        .update({
+          banner_position: updated.bannerPosition,
+          onboarding_completed: updated.onboardingCompleted,
+        })
+        .eq("id", profile.id);
+    }
+
+    setProfile(updated);
+    saveLocal(STORAGE_KEYS.profile, updated);
+
+    // Sincronizar autor en reseñas visibles
+    setReviews((prev) => {
+      const synced = prev.map((r) =>
+        r.userId === updated.id
+          ? {
+              ...r,
+              authorName: updated.displayName,
+              authorUsername: updated.username,
+              authorAvatar: updated.avatarUrl,
+            }
+          : r
+      );
+      saveLocal(STORAGE_KEYS.reviews, synced);
+      return synced;
+    });
+
+    notify("Perfil guardado.");
+    return {};
+  };
+
+  const uploadProfileMedia = async (file: File, kind: "avatar" | "banner") => {
+    if (!profile) return { error: "Iniciá sesión primero." };
+    if (!file.type.startsWith("image/")) {
+      const err = "Seleccioná un archivo de imagen (JPG, PNG o WebP).";
+      notify(err, "error");
+      return { error: err };
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      const err = "La imagen supera los 10 MB. Elegí una más liviana.";
+      notify(err, "error");
+      return { error: err };
+    }
+
+    const supabase = getSupabaseBrowserClient();
+    if (supabase) {
+      const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
+      const filePath = `${profile.id}/${kind}-${Date.now()}.${ext}`;
+      const { error } = await supabase.storage
+        .from("profile-media")
+        .upload(filePath, file, { upsert: false, contentType: file.type });
+
+      if (!error) {
+        const { data } = supabase.storage.from("profile-media").getPublicUrl(filePath);
+        notify(kind === "avatar" ? "Foto de perfil guardada." : "Portada guardada.");
+        return { url: data.publicUrl };
+      }
+
+      // Respaldo automático: si el bucket 'profile-media' aún no existe en Storage,
+      // comprimimos la imagen en el navegador y la guardamos directo en la tabla profiles de Supabase.
+      try {
+        const compressed = await compressImageToDataUrl(file, kind);
+        notify(kind === "avatar" ? "Foto de perfil cargada." : "Portada cargada.");
+        return { url: compressed };
+      } catch {
+        notify(`Error al subir imagen: ${error.message}`, "error");
+        return { error: error.message };
+      }
+    }
+
+    try {
+      const compressed = await compressImageToDataUrl(file, kind);
+      notify(kind === "avatar" ? "Foto de perfil cargada." : "Portada cargada.");
+      return { url: compressed };
+    } catch {
+      return { error: "No se pudo leer la imagen." };
+    }
+  };
+
+  const toggleFeaturedGame = async (gameId: number) => {
+    if (!profile) return;
+    const exists = profile.featuredGameIds.includes(gameId);
+    if (!exists && profile.featuredGameIds.length >= 6) {
+      notify("Tu marco admite hasta 6 juegos preferidos. Quitá uno para sumar otro.", "info");
+      return;
+    }
+    const nextIds = exists
+      ? profile.featuredGameIds.filter((id) => id !== gameId)
+      : [...profile.featuredGameIds, gameId];
+
+    await reorderFeaturedGames(nextIds);
+  };
+
+  const reorderFeaturedGames = async (nextIds: number[]) => {
+    if (!profile) return;
+    const limited = nextIds.slice(0, 6);
+    const supabase = getSupabaseBrowserClient();
+    if (supabase) {
+      await supabase.from("profiles").update({ featured_game_ids: limited }).eq("id", profile.id);
+    }
+    const updated = { ...profile, featuredGameIds: limited };
+    setProfile(updated);
+    saveLocal(STORAGE_KEYS.profile, updated);
+  };
+
+  const toggleFeaturedReview = async (reviewId: string) => {
+    if (!profile) return;
+    const exists = profile.featuredReviewIds.includes(reviewId);
+    if (!exists && profile.featuredReviewIds.length >= 4) {
+      notify("Podés fijar hasta 4 reseñas en tu vitrina.", "info");
+      return;
+    }
+    const nextIds = exists
+      ? profile.featuredReviewIds.filter((id) => id !== reviewId)
+      : [...profile.featuredReviewIds, reviewId];
+
+    const supabase = getSupabaseBrowserClient();
+    if (supabase) {
+      await supabase.from("profiles").update({ featured_review_ids: nextIds }).eq("id", profile.id);
+    }
+    const updated = { ...profile, featuredReviewIds: nextIds };
+    setProfile(updated);
+    saveLocal(STORAGE_KEYS.profile, updated);
+    notify(exists ? "Reseña quitada de tu vitrina." : "Reseña fijada en tu vitrina.");
+  };
+
+  // PUBLIC PROFILE LOOKUP (/u/[username])
+  const fetchPublicProfile = useCallback(
+    async (targetUsername: string): Promise<PublicProfileBundle | null> => {
+      const clean = decodeURIComponent(targetUsername).trim().toLowerCase();
+
+      // Si es el propio usuario logueado
+      if (profile && profile.username.toLowerCase() === clean) {
+        return {
+          profile,
+          groups: groups.filter((g) => g.isPublic),
+          reviews: reviews.filter((r) => r.userId === profile.id),
+        };
+      }
+
+      const supabase = getSupabaseBrowserClient();
+      if (supabase) {
+        const { data: profRow } = await supabase
+          .from("profiles")
+          .select("*")
+          .ilike("username", clean)
+          .maybeSingle();
+
+        if (!profRow) return null;
+
+        const [{ data: groupRows }, { data: revRows }] = await Promise.all([
+          supabase
+            .from("user_groups")
+            .select("*, group_games(game_id)")
+            .eq("user_id", profRow.id)
+            .eq("is_public", true)
+            .order("sort_order", { ascending: true }),
+          supabase
+            .from("reviews")
+            .select("*")
+            .eq("user_id", profRow.id)
+            .order("created_at", { ascending: false }),
+        ]);
+
+        const publicProfile: Profile = {
+          id: profRow.id,
+          username: profRow.username,
+          displayName: profRow.display_name,
+          bio: profRow.bio ?? "",
+          avatarUrl: profRow.avatar_url ?? null,
+          bannerUrl: profRow.banner_url ?? null,
+          bannerPosition: typeof profRow.banner_position === "number" ? profRow.banner_position : 50,
+          showcaseTitle: profRow.showcase_title ?? "Mis preferidos",
+          featuredGameIds: (profRow.featured_game_ids ?? []).map(Number),
+          featuredReviewIds: profRow.featured_review_ids ?? [],
+          onboardingCompleted: true,
+        };
+
+        return {
+          profile: publicProfile,
+          groups: (groupRows ?? []).map((g) => ({
+            id: g.id,
+            userId: g.user_id,
+            name: g.name,
+            description: g.description ?? "",
+            isDefault: Boolean(g.is_default),
+            isPublic: Boolean(g.is_public),
+            sortOrder: Number(g.sort_order ?? 0),
+            gameIds: (g.group_games ?? []).map((gg: { game_id: number }) => Number(gg.game_id)),
+          })),
+          reviews: (revRows ?? []).map((r) => ({
+            id: r.id,
+            userId: r.user_id,
+            authorName: publicProfile.displayName,
+            authorUsername: publicProfile.username,
+            authorAvatar: publicProfile.avatarUrl,
+            gameId: Number(r.game_id),
+            rating: Number(r.rating),
+            title: r.title ?? "",
+            body: r.body,
+            createdAt: r.created_at,
+          })),
+        };
+      }
+
+      // Fallback local para usuarios seed de reseñas
+      const userReviews = reviews.filter((r) => r.authorUsername.toLowerCase() === clean);
+      if (userReviews.length === 0) return null;
+      const sample = userReviews[0];
+      return {
+        profile: {
+          id: sample.userId,
+          username: sample.authorUsername,
+          displayName: sample.authorName,
+          bio: "Miembro de la comunidad Scrolly.",
+          avatarUrl: sample.authorAvatar,
+          bannerUrl: null,
+          bannerPosition: 50,
+          showcaseTitle: "Preferidos",
+          featuredGameIds: userReviews.map((r) => r.gameId).slice(0, 4),
+          featuredReviewIds: userReviews.map((r) => r.id).slice(0, 2),
+          onboardingCompleted: true,
+        },
+        groups: [],
+        reviews: userReviews,
+      };
+    },
+    [profile, groups, reviews]
+  );
+
+  const value: ScrollyContextValue = {
+    mode,
+    loading,
+    isAuthenticated,
+    profile,
+    games,
+    reviews,
+    groups,
+    notify,
+    getGameBySlug,
+    getGameById,
+    signInWithGoogle,
+    signInWithEmail,
+    signUpWithEmail,
+    resetPassword,
+    signInDemo,
+    signOut,
+    addGame,
+    upsertReview,
+    deleteReview,
+    createGroup,
+    renameGroup,
+    toggleGroupVisibility,
+    deleteGroup,
+    toggleGameInGroup,
+    checkUsernameAvailable,
+    updateProfile,
+    uploadProfileMedia,
+    toggleFeaturedGame,
+    reorderFeaturedGames,
+    toggleFeaturedReview,
+    fetchPublicProfile,
+  };
+
+  return (
+    <ScrollyContext.Provider value={value}>
+      {children}
+
+      {/* Notificaciones minimalistas (Toasts) */}
+      {toasts.length > 0 && (
+        <div className="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 pointer-events-none">
+          {toasts.map((t) => (
+            <div
+              key={t.id}
+              className={`px-4 py-2.5 rounded-lg border text-xs shadow-2xl backdrop-blur-md transition-all ${
+                t.type === "error"
+                  ? "bg-[#2a1517]/95 border-red-500/30 text-red-200"
+                  : t.type === "info"
+                  ? "bg-[#1a1a1d]/95 border-white/15 text-[#d4d4d8]"
+                  : "bg-[#1a1a1d]/95 border-white/20 text-white"
+              }`}
+            >
+              {t.message}
+            </div>
+          ))}
+        </div>
+      )}
+    </ScrollyContext.Provider>
+  );
+}
+
+export function useScrolly() {
+  const ctx = useContext(ScrollyContext);
+  if (!ctx) throw new Error("useScrolly debe usarse dentro de ScrollyProvider");
+  return ctx;
+}
