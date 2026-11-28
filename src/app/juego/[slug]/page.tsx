@@ -68,6 +68,9 @@ interface ExternalPlatformInfo {
     controllerSupport: string | null;
     shortDescription: string | null;
     coverUrl?: string | null;
+    trailerYoutubeId?: string | null;
+    trailerVideoUrl?: string | null;
+    trailerThumbnail?: string | null;
     screenshots: string[];
   };
 }
@@ -200,15 +203,29 @@ export default function JuegoDetailPage({
     setExtInfo(null);
     setExtLoading(true);
     const appId = extractSteamAppId(game.image) || extractSteamAppId(game.banner);
+    const existingEmbed = getYouTubeEmbedUrl(game.trailer);
+    const existingYtId = extractYouTubeId(existingEmbed);
     const paramsStr = new URLSearchParams({ title: game.title, slug: game.slug });
     if (appId) paramsStr.set("steamAppId", appId);
+    if (existingYtId) paramsStr.set("youtubeId", existingYtId);
 
     fetch(`/api/external-game?${paramsStr.toString()}`)
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (!active) return;
         if (data && !data.error) {
-          EXTERNAL_GAME_CACHE.set(game.slug, data);
+          const hasUseful = Boolean(
+            data.steam ||
+              data.playstation ||
+              data.xbox ||
+              data.metacritic ||
+              data.metadata?.coverUrl ||
+              data.metadata?.trailerYoutubeId ||
+              data.metadata?.trailerVideoUrl
+          );
+          if (hasUseful) {
+            EXTERNAL_GAME_CACHE.set(game.slug, data);
+          }
           setExtInfo(data);
         }
         setExtLoading(false);
@@ -236,7 +253,20 @@ export default function JuegoDetailPage({
     );
   }
 
-  const embedUrl = getYouTubeEmbedUrl(game.trailer);
+  const rawEmbedUrl = getYouTubeEmbedUrl(game.trailer);
+  // Priorizar el YouTube validado/buscado automáticamente por la API; si aún carga, usar el guardado; y si no hay YouTube, video MP4 oficial de Steam
+  const resolvedYtId =
+    extInfo?.metadata?.trailerYoutubeId ??
+    (!extInfo ? extractYouTubeId(rawEmbedUrl) : null);
+  const embedUrl = resolvedYtId
+    ? `https://www.youtube.com/embed/${resolvedYtId}`
+    : null;
+  const fallbackSteamVideoUrl = !embedUrl
+    ? extInfo?.metadata?.trailerVideoUrl ?? null
+    : null;
+  const trailerThumbUrl = resolvedYtId
+    ? `https://i.ytimg.com/vi/${resolvedYtId}/hqdefault.jpg`
+    : extInfo?.metadata?.trailerThumbnail || game.banner || game.image;
   const isFeaturedInProfile = Boolean(profile?.featuredGameIds.includes(game.id));
   const assignedGroups = groups.filter((g) => g.gameIds.includes(game.id));
   const displayDescription = game.description || extInfo?.metadata?.shortDescription || null;
@@ -671,21 +701,31 @@ export default function JuegoDetailPage({
             </section>
           )}
 
-          {/* Tráiler embebido (carga diferida al clic para evitar 1.2MB de YouTube en cada visita) */}
-          {embedUrl && (
+          {/* Tráiler oficial (YouTube validado / buscado automáticamente o video MP4 de Steam) */}
+          {(embedUrl || fallbackSteamVideoUrl) && (
             <section className="space-y-3">
               <h2 className="text-[11px] uppercase tracking-[0.2em] text-[#8e8e93]">
                 Tráiler oficial
               </h2>
               <div className="relative aspect-video w-full overflow-hidden rounded-md border border-white/[0.08] bg-black">
                 {trailerPlaying ? (
-                  <iframe
-                    src={`${embedUrl}?autoplay=1`}
-                    title={`Tráiler de ${game.title}`}
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                    className="w-full h-full"
-                  />
+                  embedUrl ? (
+                    <iframe
+                      src={`${embedUrl}?autoplay=1`}
+                      title={`Tráiler de ${game.title}`}
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                      className="w-full h-full"
+                    />
+                  ) : (
+                    <video
+                      src={fallbackSteamVideoUrl ?? undefined}
+                      controls
+                      autoPlay
+                      playsInline
+                      className="w-full h-full object-contain bg-black"
+                    />
+                  )
                 ) : (
                   <button
                     type="button"
@@ -693,11 +733,7 @@ export default function JuegoDetailPage({
                     className="group relative w-full h-full cursor-pointer focus:outline-none"
                   >
                     <img
-                      src={
-                        extractYouTubeId(embedUrl)
-                          ? `https://i.ytimg.com/vi/${extractYouTubeId(embedUrl)}/hqdefault.jpg`
-                          : game.banner || game.image
-                      }
+                      src={trailerThumbUrl}
                       alt={`Reproducir tráiler de ${game.title}`}
                       loading="lazy"
                       decoding="async"
