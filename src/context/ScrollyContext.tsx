@@ -202,7 +202,7 @@ export function ScrollyProvider({ children }: { children: React.ReactNode }) {
 
   const [loading, setLoading] = useState(true);
   const [rawGames, setRawGames] = useState<Game[]>(INITIAL_GAMES);
-  const [reviews, setReviews] = useState<Review[]>(INITIAL_COMMUNITY_REVIEWS);
+  const [reviews, setReviews] = useState<Review[]>([]);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [groups, setGroups] = useState<UserGroup[]>([]);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -568,7 +568,7 @@ export function ScrollyProvider({ children }: { children: React.ReactNode }) {
       };
     }
 
-    // Local mode hydration
+    // Local mode hydration (NUNCA iniciar sesión automáticamente al abrir un enlace)
     try {
       const savedGames = localStorage.getItem(STORAGE_KEYS.games);
       if (savedGames) {
@@ -597,24 +597,29 @@ export function ScrollyProvider({ children }: { children: React.ReactNode }) {
         setFollowingIds(JSON.parse(savedFollows));
       }
 
+      // Solo mantener sesión si el usuario inició sesión explícitamente en este navegador
       const loggedFlag = localStorage.getItem(STORAGE_KEYS.loggedIn);
-      const isLogged = loggedFlag === null ? true : loggedFlag === "true";
+      const isLogged = loggedFlag === "true";
 
       if (isLogged) {
         const savedProfile = localStorage.getItem(STORAGE_KEYS.profile);
-        const loadedProfile: Profile = savedProfile
-          ? { bannerPosition: 50, onboardingCompleted: true, ...JSON.parse(savedProfile) }
-          : DEFAULT_LOCAL_PROFILE;
-        setProfile(loadedProfile);
-        setIsAuthenticated(true);
+        if (savedProfile) {
+          const loadedProfile: Profile = {
+            bannerPosition: 50,
+            onboardingCompleted: true,
+            ...JSON.parse(savedProfile),
+          };
+          setProfile(loadedProfile);
+          setIsAuthenticated(true);
 
-        const savedGroups = localStorage.getItem(STORAGE_KEYS.groups);
-        setGroups(savedGroups ? JSON.parse(savedGroups) : createDefaultGroups(loadedProfile.id));
+          const savedGroups = localStorage.getItem(STORAGE_KEYS.groups);
+          setGroups(savedGroups ? JSON.parse(savedGroups) : createDefaultGroups(loadedProfile.id));
+        }
       }
     } catch {
-      setProfile(DEFAULT_LOCAL_PROFILE);
-      setGroups(createDefaultGroups(DEFAULT_LOCAL_PROFILE.id));
-      setIsAuthenticated(true);
+      setProfile(null);
+      setGroups([]);
+      setIsAuthenticated(false);
     } finally {
       setLoading(false);
     }

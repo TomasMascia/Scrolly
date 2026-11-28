@@ -8,14 +8,12 @@ import { useScrolly } from "@/context/ScrollyContext";
 export default function LoginPage() {
   const router = useRouter();
   const {
-    mode,
     isAuthenticated,
     profile,
     signInWithGoogle,
     signInWithEmail,
     signUpWithEmail,
     resetPassword,
-    signInDemo,
   } = useScrolly();
 
   const [tab, setTab] = useState<"login" | "register" | "reset">("login");
@@ -284,24 +282,6 @@ export default function LoginPage() {
             ) : null}
           </div>
         </form>
-
-        {mode === "local" && (
-          <div className="pt-4 border-t border-white/[0.07] space-y-2.5 text-center">
-            <p className="text-[11px] text-[#7a7a80] leading-relaxed">
-              Supabase todavía no está conectado en <code className="text-[#b4b4ba]">.env.local</code>.
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                signInDemo();
-                router.push("/perfil");
-              }}
-              className="text-xs text-white underline underline-offset-4 hover:text-neutral-300 cursor-pointer"
-            >
-              Entrar en modo local de prueba →
-            </button>
-          </div>
-        )}
       </div>
     </div>
   );
