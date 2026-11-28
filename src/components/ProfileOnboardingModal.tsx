@@ -23,6 +23,7 @@ export function ProfileOnboardingModal({ onClose }: ProfileOnboardingModalProps)
   const {
     profile,
     games,
+    reviews,
     updateProfile,
     uploadProfileMedia,
     reorderFeaturedGames,
@@ -66,10 +67,10 @@ export function ProfileOnboardingModal({ onClose }: ProfileOnboardingModalProps)
     if (res.url) {
       if (kind === "avatar") {
         setAvatarUrl(res.url);
-        await updateProfile({ avatarUrl: res.url });
+        await updateProfile({ avatarUrl: res.url }, { silent: true });
       } else {
         setBannerUrl(res.url);
-        await updateProfile({ bannerUrl: res.url });
+        await updateProfile({ bannerUrl: res.url }, { silent: true });
       }
     }
   };
@@ -124,8 +125,13 @@ export function ProfileOnboardingModal({ onClose }: ProfileOnboardingModalProps)
     onClose();
   };
 
-  const filteredGames = games.filter((g) =>
-    g.title.toLowerCase().includes(gameSearch.toLowerCase())
+  const myReviewedIds = new Set(
+    reviews.filter((r) => r.userId === profile.id).map((r) => r.gameId)
+  );
+  const filteredGames = games.filter(
+    (g) =>
+      myReviewedIds.has(g.id) &&
+      g.title.toLowerCase().includes(gameSearch.toLowerCase())
   );
 
   return (
@@ -415,37 +421,48 @@ export function ProfileOnboardingModal({ onClose }: ProfileOnboardingModalProps)
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-60 overflow-y-auto pr-1">
-                {filteredGames.slice(0, 24).map((g) => {
-                  const active = selectedGames.includes(g.id);
-                  return (
-                    <button
-                      key={g.id}
-                      type="button"
-                      onClick={() => toggleGame(g.id)}
-                      className={`relative rounded-lg overflow-hidden border text-left transition-all cursor-pointer ${
-                        active
-                          ? "border-[#f5c518] ring-1 ring-[#f5c518]"
-                          : "border-white/[0.08] opacity-80 hover:opacity-100"
-                      }`}
-                    >
-                      <div className="aspect-video w-full">
-                        <GameImage
-                          src={g.image}
-                          alt={g.title}
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-                      <div className="p-2 bg-[#121212] flex items-center justify-between gap-1">
-                        <span className="text-[11px] text-[#e4e4e7] truncate">{g.title}</span>
-                        {active && (
-                          <Check className="w-3.5 h-3.5 text-[#f5c518] shrink-0" />
-                        )}
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
+              {myReviewedIds.size === 0 ? (
+                <div className="rounded-lg border border-dashed border-white/10 bg-[#121212] p-6 text-center space-y-1.5">
+                  <p className="text-xs text-[#d4d4d8]">
+                    Tu vitrina se completa con juegos que ya tengan una reseña tuya.
+                  </p>
+                  <p className="text-[11px] text-[#7a7a80]">
+                    Apenas publiques reseñas del 1 al 10 ★ en el catálogo, vas a poder elegir hasta 6 para exhibirlos acá.
+                  </p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-60 overflow-y-auto pr-1">
+                  {filteredGames.slice(0, 24).map((g) => {
+                    const active = selectedGames.includes(g.id);
+                    return (
+                      <button
+                        key={g.id}
+                        type="button"
+                        onClick={() => toggleGame(g.id)}
+                        className={`relative rounded-lg overflow-hidden border text-left transition-all cursor-pointer ${
+                          active
+                            ? "border-[#f5c518] ring-1 ring-[#f5c518]"
+                            : "border-white/[0.08] opacity-80 hover:opacity-100"
+                        }`}
+                      >
+                        <div className="aspect-video w-full">
+                          <GameImage
+                            src={g.image}
+                            alt={g.title}
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                        <div className="p-2 bg-[#121212] flex items-center justify-between gap-1">
+                          <span className="text-[11px] text-[#e4e4e7] truncate">{g.title}</span>
+                          {active && (
+                            <Check className="w-3.5 h-3.5 text-[#f5c518] shrink-0" />
+                          )}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           )}
         </div>

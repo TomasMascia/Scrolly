@@ -21,16 +21,19 @@ import {
   Lock,
   ChevronLeft,
   ChevronRight,
-  SlidersHorizontal,
   Upload,
+  Heart,
 } from "lucide-react";
 import { useScrolly } from "@/context/ScrollyContext";
 import { GameCard } from "@/components/GameCard";
 import { GameImage } from "@/components/GameImage";
 import { ProfileOnboardingModal } from "@/components/ProfileOnboardingModal";
+import { FollowListModal } from "@/components/FollowListModal";
 import { AVATAR_PRESETS, BANNER_PRESETS } from "@/lib/presets";
 
-type ProfileTab = "vitrina" | "grupos" | "resenas";
+type ProfileTab = "vitrina" | "grupos" | "resenas" | "likes";
+
+const PICKER_LIMIT = 36;
 
 function PerfilContent() {
   const searchParams = useSearchParams();
@@ -42,11 +45,18 @@ function PerfilContent() {
     games,
     reviews,
     groups,
+    likedReviewIds,
+    followingIds,
+    followerIds,
+    getReviewLikeCount,
+    hasLikedReview,
+    toggleReviewLike,
     notify,
     getGameById,
     signOut,
     updateProfile,
     uploadProfileMedia,
+    deleteProfileMediaUrl,
     toggleFeaturedGame,
     reorderFeaturedGames,
     toggleFeaturedReview,
@@ -70,7 +80,7 @@ function PerfilContent() {
   const [newGroupOpen, setNewGroupOpen] = useState(false);
   const [addGamesToGroupOpen, setAddGamesToGroupOpen] = useState(false);
   const [editingGroupId, setEditingGroupId] = useState<string | null>(null);
-  const [framingBanner, setFramingBanner] = useState(false);
+  const [followModalTab, setFollowModalTab] = useState<"followers" | "following" | null>(null);
 
   // Edit profile form
   const [displayName, setDisplayName] = useState("");
@@ -81,7 +91,10 @@ function PerfilContent() {
   const [avatarUrl, setAvatarUrl] = useState("");
   const [bannerUrl, setBannerUrl] = useState("");
   const [bannerPosition, setBannerPosition] = useState(50);
-  const [uploadingMedia, setUploadingMedia] = useState(false);
+  const [uploadingKind, setUploadingKind] = useState<"avatar" | "banner" | null>(null);
+  const [savingProfile, setSavingProfile] = useState(false);
+  // Rastrea archivos recién subidos dentro del modal por si el usuario cancela o sube otro antes de guardar
+  const [tempUploadedUrls, setTempUploadedUrls] = useState<string[]>([]);
 
   // Group form
   const [groupName, setGroupName] = useState("");
@@ -89,7 +102,6 @@ function PerfilContent() {
   const [groupIsPublic, setGroupIsPublic] = useState(true);
   const [pickerSearch, setPickerSearch] = useState("");
 
-  // Abrir asistente de fotos/perfil automáticamente al registrarse o primera visita
   useEffect(() => {
     if (!loading && isAuthenticated && profile) {
       const fromSignup = searchParams.get("bienvenida") === "1";
@@ -109,6 +121,11 @@ function PerfilContent() {
     [reviews, profile]
   );
 
+  const myLikedReviews = useMemo(() => {
+    const set = new Set(likedReviewIds);
+    return reviews.filter((r) => set.has(r.id));
+  }, [reviews, likedReviewIds]);
+
   const featuredGames = useMemo(
     () =>
       (profile?.featuredGameIds ?? [])
@@ -119,8 +136,7 @@ function PerfilContent() {
 
   const featuredReviews = useMemo(() => {
     if (!profile) return [];
-    const pinned = reviews.filter((r) => profile.featuredReviewIds.includes(r.id));
-    return pinned;
+    return reviews.filter((r) => profile.featuredReviewIds.includes(r.id));
   }, [profile, reviews]);
 
   const totalCatalogedGames = useMemo(() => {
@@ -147,41 +163,79 @@ function PerfilContent() {
     setAvatarUrl(profile.avatarUrl || "");
     setBannerUrl(profile.bannerUrl || "");
     setBannerPosition(profile.bannerPosition ?? 50);
+    setTempUploadedUrls([]);
     setEditProfileOpen(true);
+  };
+
+  const closeEditProfileWithoutSaving = async () => {
+    // Limpiar de Storage cualquier imagen temporal que se subió pero no se guardó
+    const toCleanup = [...tempUploadedUrls];
+    setTempUploadedUrls([]);
+    setEditProfileOpen(false);
+    for (const url of toCleanup) {
+      await deleteProfileMediaUrl(url);
+    }
   };
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!profile) return;
+    setSavingProfile(true);
+    const nextAvatar = avatarUrl.trim() || null;
+    const nextBanner = bannerUrl.trim() || null;
+
     const res = await updateProfile({
-      displayName: displayName.trim() || profile?.displayName || "Jugador",
-      username: username.trim() || profile?.username || "jugador",
+      displayName: displayName.trim() || profile.displayName,
+      username: username.trim() || profile.username,
       bio: bio.trim(),
       showcaseTitle: showcaseTitle.trim() || "Mis preferidos",
-      avatarUrl: avatarUrl.trim() || null,
-      bannerUrl: bannerUrl.trim() || null,
+      avatarUrl: nextAvatar,
+      bannerUrl: nextBanner,
       bannerPosition,
     });
-    if (!res.error) setEditProfileOpen(false);
+    setSavingProfile(false);
+
+    if (!res.error) {
+      // Borrar subidas temporales intermedias que no quedaron seleccionadas al final
+      const unusedTemps = tempUploadedUrls.filter(
+        (u) => u !== nextAvatar && u !== nextBanner
+      );
+      setTempUploadedUrls([]);
+      setEditProfileOpen(false);
+      for (const url of unusedTemps) {
+        await deleteProfileMediaUrl(url);
+      }
+    }
   };
 
-  const handleFileUpload = async (
+  // Subida directa de avatar desde la cabecera del perfil (guarda y borra la anterior al instante)
+  const handleDirectAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setUploadingKind("avatar");
+    const res = await uploadProfileMedia(file, "avatar");
+    setUploadingKind(null);
+    if (res.url) {
+      await updateProfile({ avatarUrl: res.url });
+    }
+  };
+
+  // Subida dentro del modal "Editar perfil" (previsualiza y guarda al tocar "Guardar cambios")
+  const handleModalFileUpload = async (
     e: React.ChangeEvent<HTMLInputElement>,
     kind: "avatar" | "banner"
   ) => {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
-    setUploadingMedia(true);
+    setUploadingKind(kind);
     const res = await uploadProfileMedia(file, kind);
-    setUploadingMedia(false);
+    setUploadingKind(null);
     if (res.url) {
-      if (kind === "avatar") {
-        setAvatarUrl(res.url);
-        await updateProfile({ avatarUrl: res.url });
-      } else {
-        setBannerUrl(res.url);
-        await updateProfile({ bannerUrl: res.url });
-      }
+      setTempUploadedUrls((prev) => [...prev, res.url!]);
+      if (kind === "avatar") setAvatarUrl(res.url);
+      else setBannerUrl(res.url);
     }
   };
 
@@ -224,6 +278,37 @@ function PerfilContent() {
     }
   };
 
+  const activeGroupGames = useMemo(
+    () =>
+      (activeGroup?.gameIds ?? [])
+        .map((id) => getGameById(id))
+        .filter((g): g is NonNullable<typeof g> => Boolean(g)),
+    [activeGroup, getGameById]
+  );
+
+  // Limitar resultados en modales a 36 por vez para mantener 0ms de lag con 600+ juegos
+  const pickerFilteredGames = useMemo(() => {
+    const q = pickerSearch.trim().toLowerCase();
+    const list = q
+      ? games.filter((g) => g.title.toLowerCase().includes(q))
+      : games;
+    return list.slice(0, PICKER_LIMIT);
+  }, [games, pickerSearch]);
+
+  // Para la Vitrina: solo juegos que tengan una reseña publicada por el usuario
+  const myReviewedGames = useMemo(() => {
+    const q = pickerSearch.trim().toLowerCase();
+    const list = myReviews
+      .map((rev) => {
+        const game = getGameById(rev.gameId);
+        return game ? { game, myRating: rev.rating } : null;
+      })
+      .filter((entry): entry is { game: NonNullable<ReturnType<typeof getGameById>>; myRating: number } => Boolean(entry));
+    return q
+      ? list.filter((entry) => entry.game.title.toLowerCase().includes(q))
+      : list;
+  }, [myReviews, getGameById, pickerSearch]);
+
   if (loading) {
     return (
       <div className="max-w-[1120px] mx-auto px-6 py-24 text-center text-xs text-[#7a7a80]">
@@ -249,95 +334,30 @@ function PerfilContent() {
     );
   }
 
-  const activeGroupGames = (activeGroup?.gameIds ?? [])
-    .map((id) => getGameById(id))
-    .filter((g): g is NonNullable<typeof g> => Boolean(g));
-
-  const pickerFilteredGames = games.filter((g) =>
-    g.title.toLowerCase().includes(pickerSearch.toLowerCase())
-  );
-
   return (
     <div className="w-full">
-      {/* PORTADA ALARGADA ESTILO TWITTER / X (3:1 panorámica) */}
+      {/* PORTADA ALARGADA LIMPIA ESTILO TWITTER / X (16:7 en móvil, 3:1 en desktop) */}
       <div className="relative w-full max-w-[1200px] mx-auto sm:px-6 sm:pt-6">
-        <div className="relative w-full aspect-[3/1] min-h-[170px] max-h-[320px] sm:rounded-xl overflow-hidden bg-[#1a1a1c] border border-white/[0.07]">
+        <div className="relative w-full aspect-[16/7] sm:aspect-[3/1] min-h-[150px] max-h-[320px] sm:rounded-xl overflow-hidden bg-[#1a1a1c] border-b sm:border border-white/[0.07]">
           {profile.bannerUrl ? (
             <img
               src={profile.bannerUrl}
               alt="Portada de perfil"
               style={{ objectPosition: `50% ${profile.bannerPosition ?? 50}%` }}
-              className="w-full h-full object-cover transition-all"
+              className="w-full h-full object-cover"
             />
           ) : (
             <div className="w-full h-full bg-gradient-to-r from-[#1b1b1f] via-[#24242a] to-[#16161a]" />
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/20" />
-
-          {/* Controles rápidos sobre la portada */}
-          <div className="absolute bottom-3 right-3 flex items-center gap-2">
-            {profile.bannerUrl && (
-              <button
-                type="button"
-                onClick={() => {
-                  setBannerPosition(profile.bannerPosition ?? 50);
-                  setFramingBanner((v) => !v);
-                }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/65 backdrop-blur-md border border-white/15 text-[11px] text-[#ededed] hover:bg-white hover:text-[#111111] transition-colors cursor-pointer"
-              >
-                <SlidersHorizontal className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Encuadrar</span>
-              </button>
-            )}
-
-            <label
-              title="Subir portada alargada"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/65 backdrop-blur-md border border-white/15 text-[11px] text-[#ededed] hover:bg-white hover:text-[#111111] transition-colors cursor-pointer"
-            >
-              <Camera className="w-3.5 h-3.5" />
-              <span>{uploadingMedia ? "Subiendo..." : "Cambiar portada"}</span>
-              <input
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={(e) => handleFileUpload(e, "banner")}
-              />
-            </label>
-          </div>
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-black/15" />
         </div>
 
-        {/* Barra inline para ajustar el encuadre vertical de la portada */}
-        {framingBanner && profile.bannerUrl && (
-          <div className="mt-3 mx-6 sm:mx-0 rounded-lg border border-white/10 bg-[#181818] px-4 py-2.5 flex items-center gap-4">
-            <span className="text-xs text-[#a1a1a6] shrink-0">Posición vertical</span>
-            <input
-              type="range"
-              min={0}
-              max={100}
-              value={bannerPosition}
-              onChange={(e) => {
-                const pos = Number(e.target.value);
-                setBannerPosition(pos);
-                updateProfile({ bannerPosition: pos });
-              }}
-              className="flex-1 accent-white cursor-pointer"
-            />
-            <button
-              type="button"
-              onClick={() => setFramingBanner(false)}
-              className="text-xs text-white px-3 py-1 rounded bg-white/10 hover:bg-white/20 cursor-pointer"
-            >
-              Listo
-            </button>
-          </div>
-        )}
-
         {/* AVATAR SUPERPUESTO + DATOS DEL USUARIO */}
-        <div className="px-6 sm:px-4">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 -mt-12 sm:-mt-14 relative z-10">
-            <div className="flex items-end gap-4">
-              <div className="relative group">
-                <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full border-4 border-[#141414] bg-[#222225] overflow-hidden flex items-center justify-center shadow-xl">
+        <div className="px-4 sm:px-4">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 -mt-10 sm:-mt-14 relative z-10">
+            <div className="flex items-end gap-3.5 sm:gap-4">
+              <div className="relative group shrink-0">
+                <div className="w-20 h-20 sm:w-28 sm:h-28 rounded-full border-4 border-[#141414] bg-[#222225] overflow-hidden flex items-center justify-center shadow-xl">
                   {profile.avatarUrl ? (
                     <img
                       src={profile.avatarUrl}
@@ -359,7 +379,7 @@ function PerfilContent() {
                     type="file"
                     accept="image/*"
                     className="hidden"
-                    onChange={(e) => handleFileUpload(e, "avatar")}
+                    onChange={handleDirectAvatarUpload}
                   />
                 </label>
               </div>
@@ -424,6 +444,30 @@ function PerfilContent() {
             </p>
           )}
 
+          {/* Contadores clickeables de Seguidores y Seguidos */}
+          <div className="mt-4 flex flex-wrap items-center gap-5 text-xs text-[#8e8e93]">
+            <button
+              type="button"
+              onClick={() => setFollowModalTab("followers")}
+              className="hover:text-white transition-colors cursor-pointer"
+            >
+              <strong className="text-white font-semibold tabular-nums">
+                {followerIds.length}
+              </strong>{" "}
+              {followerIds.length === 1 ? "seguidor" : "seguidores"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setFollowModalTab("following")}
+              className="hover:text-white transition-colors cursor-pointer"
+            >
+              <strong className="text-white font-semibold tabular-nums">
+                {followingIds.length}
+              </strong>{" "}
+              seguidos
+            </button>
+          </div>
+
           {/* Estadísticas simétricas */}
           <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl">
             <div className="rounded-lg border border-white/[0.06] bg-[#181818] px-4 py-3">
@@ -456,26 +500,28 @@ function PerfilContent() {
       </div>
 
       {/* PESTAÑAS MINIMALISTAS DEL PERFIL */}
-      <div className="max-w-[1120px] mx-auto px-6 mt-10">
+      <div className="max-w-[1120px] mx-auto px-4 sm:px-6 mt-8 sm:mt-10">
         <div className="flex items-center justify-between border-b border-white/[0.07]">
-          <div className="flex items-center gap-8">
+          <div className="flex items-center gap-6 sm:gap-8 overflow-x-auto no-scrollbar">
             {(
               [
                 { id: "vitrina", label: "Vitrina" },
                 { id: "grupos", label: `Grupos (${groups.length})` },
                 { id: "resenas", label: `Reseñas (${myReviews.length})` },
+                { id: "likes", label: `Likes (${myLikedReviews.length})` },
               ] as const
             ).map((t) => (
               <button
                 key={t.id}
                 type="button"
                 onClick={() => setActiveTab(t.id)}
-                className={`pb-3.5 text-xs tracking-wide relative transition-colors cursor-pointer ${
+                className={`pb-3.5 text-xs tracking-wide relative transition-colors inline-flex items-center gap-1.5 shrink-0 cursor-pointer ${
                   activeTab === t.id
                     ? "text-white font-medium"
                     : "text-[#8e8e93] hover:text-white"
                 }`}
               >
+                {t.id === "likes" && <Lock className="w-3 h-3 opacity-75" />}
                 {t.label}
                 {activeTab === t.id && (
                   <span className="absolute left-0 right-0 bottom-0 h-[1.5px] bg-white" />
@@ -536,7 +582,6 @@ function PerfilContent() {
                 </div>
               </div>
 
-              {/* Grilla simétrica de favoritos con reordenamiento */}
               {featuredGames.length === 0 ? (
                 <div className="py-12 text-center space-y-3 border border-dashed border-white/10 rounded-xl">
                   <p className="text-xs text-[#8e8e93]">
@@ -554,11 +599,10 @@ function PerfilContent() {
                   </button>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-9">
+                <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-3.5 gap-y-6 sm:gap-x-8 sm:gap-y-9">
                   {featuredGames.map((game, idx) => (
                     <div key={game.id} className="relative group/slot">
                       <GameCard game={game} showRatingAlways />
-                      {/* Controles discretos de orden y quitar al pasar el mouse */}
                       <div className="absolute top-2.5 left-2.5 flex items-center gap-1 opacity-0 group-hover/slot:opacity-100 transition-opacity">
                         <span className="px-1.5 py-0.5 rounded bg-black/80 border border-white/10 text-[10px] text-[#c8c8cc] tabular-nums">
                           #{idx + 1}
@@ -624,33 +668,46 @@ function PerfilContent() {
                     {featuredReviews.map((rev) => {
                       const game = getGameById(rev.gameId);
                       return (
-                        <div
+                        <article
                           key={rev.id}
-                          className="rounded-lg border border-white/[0.07] bg-[#141414] p-4 space-y-2"
+                          className="rounded-xl border border-white/[0.07] bg-[#141414] overflow-hidden transition-colors hover:border-white/15"
                         >
-                          <div className="flex items-center justify-between gap-2">
-                            {game ? (
-                              <Link
-                                href={`/juego/${game.slug}`}
-                                className="text-xs font-medium text-white hover:underline truncate"
-                              >
-                                {game.title}
-                              </Link>
-                            ) : (
-                              <span className="text-xs text-white">Juego</span>
-                            )}
-                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-white tabular-nums shrink-0">
-                              <Star className="w-3.5 h-3.5 text-[#f5c518] fill-[#f5c518]" />
-                              {rev.rating}/10
-                            </span>
-                          </div>
-                          {rev.title && (
-                            <p className="text-xs font-medium text-[#d4d4d8]">{rev.title}</p>
+                          {game && (
+                            <Link
+                              href={`/juego/${game.slug}`}
+                              className="group flex items-center gap-3.5 p-3.5 border-b border-white/[0.06] bg-[#121213]"
+                            >
+                              <div className="w-20 aspect-video rounded overflow-hidden bg-[#181818] shrink-0">
+                                <GameImage
+                                  src={game.image}
+                                  alt={game.title}
+                                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                />
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <p className="text-xs font-medium text-white group-hover:underline underline-offset-4 truncate">
+                                  {game.title}
+                                </p>
+                                <p className="text-[11px] text-[#7a7a80] mt-0.5 truncate">
+                                  {game.genre.join(" · ")}
+                                </p>
+                              </div>
+                              <span className="inline-flex items-center gap-1 rounded-full bg-black/60 border border-white/10 px-2.5 py-0.5 text-xs font-semibold text-white tabular-nums shrink-0">
+                                <Star className="w-3 h-3 text-[#f5c518] fill-[#f5c518]" />
+                                {rev.rating}
+                                <span className="text-[#7a7a80] font-normal">/10</span>
+                              </span>
+                            </Link>
                           )}
-                          <p className="text-xs text-[#9e9ea4] line-clamp-3 leading-relaxed">
-                            {rev.body}
-                          </p>
-                        </div>
+                          <div className="p-4 space-y-1.5">
+                            {rev.title && (
+                              <p className="text-xs font-medium text-[#d4d4d8]">{rev.title}</p>
+                            )}
+                            <p className="text-xs text-[#9e9ea4] line-clamp-3 leading-relaxed">
+                              {rev.body}
+                            </p>
+                          </div>
+                        </article>
                       );
                     })}
                   </div>
@@ -658,10 +715,10 @@ function PerfilContent() {
               </div>
             </section>
 
-            {/* Acceso rápido a grupos desde la Vitrina */}
+            {/* Acceso rápido a grupos */}
             <section className="space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-medium text-white">Resumen de tus grupos</h3>
+                <h3 className="text-sm font-medium text-white">Tus grupos</h3>
                 <button
                   type="button"
                   onClick={() => setActiveTab("grupos")}
@@ -803,19 +860,17 @@ function PerfilContent() {
                     >
                       <Edit3 className="w-3.5 h-3.5" />
                     </button>
-                    {!activeGroup.isDefault && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          deleteGroup(activeGroup.id);
-                          setActiveGroupId(null);
-                        }}
-                        title="Eliminar grupo"
-                        className="p-2 rounded-md border border-white/10 text-[#a1a1a6] hover:text-red-400 transition-colors cursor-pointer"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        deleteGroup(activeGroup.id);
+                        setActiveGroupId(null);
+                      }}
+                      title="Eliminar grupo"
+                      className="p-2 rounded-md border border-white/10 text-[#a1a1a6] hover:text-red-400 transition-colors cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
                   </div>
                 </div>
 
@@ -836,7 +891,7 @@ function PerfilContent() {
                     </button>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-10">
+                  <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-3.5 gap-y-6 sm:gap-x-10 sm:gap-y-10">
                     {activeGroupGames.map((game) => (
                       <div key={game.id} className="relative">
                         <GameCard game={game} />
@@ -873,38 +928,85 @@ function PerfilContent() {
                 </Link>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {myReviews.map((rev) => {
                   const game = getGameById(rev.gameId);
                   const pinned = profile.featuredReviewIds.includes(rev.id);
                   return (
-                    <div
+                    <article
                       key={rev.id}
-                      className="rounded-xl border border-white/[0.07] bg-[#181818] p-5 space-y-3"
+                      className="rounded-xl border border-white/[0.07] bg-[#181818] overflow-hidden flex flex-col justify-between transition-colors hover:border-white/15"
                     >
-                      <div className="flex items-center justify-between gap-2">
+                      <div>
                         {game && (
                           <Link
                             href={`/juego/${game.slug}`}
-                            className="text-sm font-medium text-white hover:underline truncate"
+                            className="group flex items-center gap-4 p-4 border-b border-white/[0.06] bg-[#151515]"
                           >
-                            {game.title}
+                            <div className="w-24 aspect-video rounded overflow-hidden bg-[#121212] shrink-0">
+                              <GameImage
+                                src={game.image}
+                                alt={game.title}
+                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                              />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <h3 className="text-sm font-medium text-white group-hover:underline underline-offset-4 truncate">
+                                {game.title}
+                              </h3>
+                              <p className="text-[11px] text-[#7a7a80] mt-0.5 truncate">
+                                {game.genre.join(" · ")}
+                              </p>
+                            </div>
+                            <span className="inline-flex items-center gap-1 rounded-full bg-black/60 border border-white/10 px-2.5 py-1 text-xs font-semibold text-white tabular-nums shrink-0">
+                              <Star className="w-3.5 h-3.5 text-[#f5c518] fill-[#f5c518]" />
+                              {rev.rating}
+                              <span className="text-[#7a7a80] font-normal">/10</span>
+                            </span>
                           </Link>
                         )}
-                        <div className="flex items-center gap-2 shrink-0">
-                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-white">
-                            <Star className="w-3.5 h-3.5 text-[#f5c518] fill-[#f5c518]" />
-                            {rev.rating}/10
-                          </span>
+
+                        <div className="p-5 space-y-2">
+                          {rev.title && (
+                            <p className="text-sm font-medium text-[#f2f2f2]">{rev.title}</p>
+                          )}
+                          <p className="text-sm text-[#a8a8b0] leading-relaxed whitespace-pre-line">
+                            {rev.body}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="px-5 py-3 border-t border-white/[0.05] flex items-center justify-between text-xs text-[#7a7a80]">
+                        <span>{new Date(rev.createdAt).toLocaleDateString("es-AR")}</span>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => toggleReviewLike(rev.id)}
+                            title={hasLikedReview(rev.id) ? "Quitar like" : "Dar like"}
+                            className={`inline-flex items-center gap-1 text-[11px] px-2 py-1 rounded-full border transition-colors cursor-pointer ${
+                              hasLikedReview(rev.id)
+                                ? "border-rose-400/40 bg-rose-500/15 text-rose-300"
+                                : "border-white/10 text-[#8e8e93] hover:text-white"
+                            }`}
+                          >
+                            <Heart
+                              className={`w-3 h-3 ${
+                                hasLikedReview(rev.id) ? "fill-rose-400 text-rose-400" : ""
+                              }`}
+                            />
+                            <span className="tabular-nums">{getReviewLikeCount(rev.id)}</span>
+                          </button>
                           <button
                             type="button"
                             onClick={() => toggleFeaturedReview(rev.id)}
-                            title={pinned ? "Quitar de tu vitrina" : "Fijar en tu vitrina"}
-                            className={`p-1 rounded transition-colors cursor-pointer ${
-                              pinned ? "text-[#f5c518]" : "text-[#7a7a80] hover:text-white"
+                            className={`inline-flex items-center gap-1 text-[11px] px-2 py-1 rounded transition-colors cursor-pointer ${
+                              pinned
+                                ? "text-[#f5c518] bg-[#f5c518]/10"
+                                : "text-[#8e8e93] hover:text-white"
                             }`}
                           >
-                            <Pin className="w-3.5 h-3.5" />
+                            <Pin className="w-3 h-3" />
+                            {pinned ? "Fijada en vitrina" : "Fijar en vitrina"}
                           </button>
                           <button
                             type="button"
@@ -916,13 +1018,117 @@ function PerfilContent() {
                           </button>
                         </div>
                       </div>
-                      {rev.title && (
-                        <p className="text-xs font-medium text-[#d4d4d8]">{rev.title}</p>
-                      )}
-                      <p className="text-xs text-[#a1a1a6] leading-relaxed whitespace-pre-line">
-                        {rev.body}
-                      </p>
-                    </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        )}
+        {/* TAB 4: RESEÑAS CON LIKE (PRIVADO) */}
+        {activeTab === "likes" && (
+          <section className="mt-8 space-y-5">
+            <div className="flex items-center gap-2 text-[11px] text-[#7a7a80]">
+              <Lock className="w-3.5 h-3.5 text-[#8e8e93]" />
+              <span>Tus likes son privados: solo vos podés ver esta pestaña.</span>
+            </div>
+            {myLikedReviews.length === 0 ? (
+              <div className="py-16 text-center rounded-xl border border-dashed border-white/10 space-y-3">
+                <p className="text-sm text-[#7a7a80]">
+                  Todavía no le diste like a ninguna reseña.
+                </p>
+                <Link
+                  href="/resenas"
+                  className="inline-flex text-xs text-white underline underline-offset-4"
+                >
+                  Explorar reseñas de la comunidad →
+                </Link>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {myLikedReviews.map((rev) => {
+                  const game = getGameById(rev.gameId);
+                  const liked = hasLikedReview(rev.id);
+                  return (
+                    <article
+                      key={rev.id}
+                      className="rounded-xl border border-white/[0.07] bg-[#181818] overflow-hidden flex flex-col justify-between transition-colors hover:border-white/15"
+                    >
+                      <div>
+                        {game && (
+                          <Link
+                            href={`/juego/${game.slug}`}
+                            className="group flex items-center gap-4 p-4 border-b border-white/[0.06] bg-[#151515]"
+                          >
+                            <div className="w-24 aspect-video rounded overflow-hidden bg-[#121212] shrink-0">
+                              <GameImage
+                                src={game.image}
+                                alt={game.title}
+                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                              />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <h3 className="text-sm font-medium text-white group-hover:underline underline-offset-4 truncate">
+                                {game.title}
+                              </h3>
+                              <p className="text-[11px] text-[#7a7a80] mt-0.5 truncate">
+                                {game.genre.join(" · ")}
+                              </p>
+                            </div>
+                            <span className="inline-flex items-center gap-1 rounded-full bg-black/60 border border-white/10 px-2.5 py-1 text-xs font-semibold text-white tabular-nums shrink-0">
+                              <Star className="w-3.5 h-3.5 text-[#f5c518] fill-[#f5c518]" />
+                              {rev.rating}
+                              <span className="text-[#7a7a80] font-normal">/10</span>
+                            </span>
+                          </Link>
+                        )}
+
+                        <div className="p-5 space-y-2">
+                          {rev.title && (
+                            <p className="text-sm font-medium text-[#f2f2f2]">{rev.title}</p>
+                          )}
+                          <p className="text-sm text-[#a8a8b0] leading-relaxed whitespace-pre-line">
+                            {rev.body}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="px-5 py-3 border-t border-white/[0.05] flex items-center justify-between text-xs text-[#7a7a80]">
+                        <Link
+                          href={`/u/${rev.authorUsername}`}
+                          className="inline-flex items-center gap-2 hover:text-white transition-colors"
+                        >
+                          {rev.authorAvatar ? (
+                            <img
+                              src={rev.authorAvatar}
+                              alt={rev.authorName}
+                              className="w-5 h-5 rounded-full object-cover"
+                            />
+                          ) : (
+                            <span className="w-5 h-5 rounded-full bg-white/10 text-[10px] text-white flex items-center justify-center uppercase">
+                              {rev.authorName.charAt(0)}
+                            </span>
+                          )}
+                          <span className="text-[#c8c8cc]">{rev.authorName}</span>
+                          <span>·</span>
+                          <span>{new Date(rev.createdAt).toLocaleDateString("es-AR")}</span>
+                        </Link>
+
+                        <button
+                          type="button"
+                          onClick={() => toggleReviewLike(rev.id)}
+                          title="Quitar like"
+                          className={`inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full border transition-colors cursor-pointer ${
+                            liked
+                              ? "border-rose-400/40 bg-rose-500/15 text-rose-300"
+                              : "border-white/10 text-[#8e8e93] hover:text-white"
+                          }`}
+                        >
+                          <Heart className={`w-3 h-3 ${liked ? "fill-rose-400 text-rose-400" : ""}`} />
+                          <span className="tabular-nums">{getReviewLikeCount(rev.id)}</span>
+                        </button>
+                      </div>
+                    </article>
                   );
                 })}
               </div>
@@ -931,16 +1137,25 @@ function PerfilContent() {
         )}
       </div>
 
+      {/* MODAL SEGUIDORES / SEGUIDOS */}
+      {followModalTab && (
+        <FollowListModal
+          userId={profile.id}
+          initialTab={followModalTab}
+          onClose={() => setFollowModalTab(null)}
+        />
+      )}
+
       {/* ASISTENTE DE BIENVENIDA (FOTOS + PORTADA + PREFERIDOS) */}
       {onboardingOpen && (
         <ProfileOnboardingModal onClose={() => setOnboardingOpen(false)} />
       )}
 
-      {/* MODAL: EDITAR PERFIL COMPLETO (con presets + upload + encuadre) */}
+      {/* MODAL: EDITAR PERFIL COMPLETO (guardado atómico en Supabase + borrado automático de imagen anterior) */}
       {editProfileOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
-          onClick={() => setEditProfileOpen(false)}
+          onClick={closeEditProfileWithoutSaving}
         >
           <div
             className="w-full max-w-xl rounded-xl border border-white/10 bg-[#181818] p-6 shadow-2xl max-h-[90vh] overflow-y-auto"
@@ -950,7 +1165,7 @@ function PerfilContent() {
               <h2 className="text-base font-medium text-white">Personalizar perfil</h2>
               <button
                 type="button"
-                onClick={() => setEditProfileOpen(false)}
+                onClick={closeEditProfileWithoutSaving}
                 className="text-[#7a7a80] hover:text-white p-1 cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -958,7 +1173,7 @@ function PerfilContent() {
             </div>
 
             <form onSubmit={handleSaveProfile} className="space-y-5">
-              {/* Vista previa en vivo dentro de Editar perfil */}
+              {/* Vista previa en vivo */}
               <div className="rounded-xl border border-white/[0.08] bg-[#121214] overflow-hidden">
                 <div className="relative w-full aspect-[3/1] bg-[#1c1c20] overflow-hidden">
                   {bannerUrl ? (
@@ -1049,9 +1264,20 @@ function PerfilContent() {
 
               {/* Avatar */}
               <div className="space-y-2.5 pt-2 border-t border-white/[0.06]">
-                <label className="block text-xs text-[#a1a1a6]">
-                  Foto de perfil (subir archivo, pegar URL o elegir preset)
-                </label>
+                <div className="flex items-center justify-between">
+                  <label className="block text-xs text-[#a1a1a6]">
+                    Foto de perfil (al cambiarla se borra la anterior)
+                  </label>
+                  {avatarUrl && (
+                    <button
+                      type="button"
+                      onClick={() => setAvatarUrl("")}
+                      className="text-[11px] text-red-300 hover:text-red-200 cursor-pointer"
+                    >
+                      Quitar foto
+                    </button>
+                  )}
+                </div>
                 <div className="flex gap-2">
                   <input
                     type="text"
@@ -1062,12 +1288,12 @@ function PerfilContent() {
                   />
                   <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-white/15 text-xs text-[#ededed] hover:bg-white/10 cursor-pointer shrink-0">
                     <Upload className="w-3.5 h-3.5" />
-                    Subir
+                    {uploadingKind === "avatar" ? "Subiendo..." : "Subir"}
                     <input
                       type="file"
                       accept="image/*"
                       className="hidden"
-                      onChange={(e) => handleFileUpload(e, "avatar")}
+                      onChange={(e) => handleModalFileUpload(e, "avatar")}
                     />
                   </label>
                 </div>
@@ -1090,9 +1316,20 @@ function PerfilContent() {
 
               {/* Portada alargada */}
               <div className="space-y-2.5 pt-2 border-t border-white/[0.06]">
-                <label className="block text-xs text-[#a1a1a6]">
-                  Portada alargada 3:1 (subir archivo, pegar URL o elegir preset)
-                </label>
+                <div className="flex items-center justify-between">
+                  <label className="block text-xs text-[#a1a1a6]">
+                    Portada alargada 3:1 (al cambiarla se borra la anterior)
+                  </label>
+                  {bannerUrl && (
+                    <button
+                      type="button"
+                      onClick={() => setBannerUrl("")}
+                      className="text-[11px] text-red-300 hover:text-red-200 cursor-pointer"
+                    >
+                      Quitar portada
+                    </button>
+                  )}
+                </div>
                 <div className="flex gap-2">
                   <input
                     type="text"
@@ -1103,12 +1340,12 @@ function PerfilContent() {
                   />
                   <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-white/15 text-xs text-[#ededed] hover:bg-white/10 cursor-pointer shrink-0">
                     <Upload className="w-3.5 h-3.5" />
-                    Subir
+                    {uploadingKind === "banner" ? "Subiendo..." : "Subir"}
                     <input
                       type="file"
                       accept="image/*"
                       className="hidden"
-                      onChange={(e) => handleFileUpload(e, "banner")}
+                      onChange={(e) => handleModalFileUpload(e, "banner")}
                     />
                   </label>
                 </div>
@@ -1147,16 +1384,17 @@ function PerfilContent() {
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
-                  onClick={() => setEditProfileOpen(false)}
+                  onClick={closeEditProfileWithoutSaving}
                   className="px-4 py-2 text-xs text-[#a1a1a6] hover:text-white cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-md bg-white text-[#121212] text-xs font-medium hover:bg-neutral-200 cursor-pointer"
+                  disabled={savingProfile || uploadingKind !== null}
+                  className="px-5 py-2 rounded-md bg-white text-[#121212] text-xs font-medium hover:bg-neutral-200 disabled:opacity-40 cursor-pointer"
                 >
-                  Guardar cambios
+                  {savingProfile ? "Guardando..." : "Guardar cambios"}
                 </button>
               </div>
             </form>
@@ -1269,7 +1507,7 @@ function PerfilContent() {
                   Elegí tus juegos preferidos (máx. 6)
                 </h2>
                 <p className="text-xs text-[#7a7a80]">
-                  Seleccionados: {profile.featuredGameIds.length} / 6
+                  Solo juegos con reseña tuya · Seleccionados: {profile.featuredGameIds.length} / 6
                 </p>
               </div>
               <button
@@ -1281,51 +1519,72 @@ function PerfilContent() {
               </button>
             </div>
 
-            <input
-              type="text"
-              value={pickerSearch}
-              onChange={(e) => setPickerSearch(e.target.value)}
-              placeholder="Buscar juego..."
-              className="w-full bg-[#121212] border border-white/10 rounded-md px-3.5 py-2 text-sm text-white mb-4 focus:outline-none focus:border-white/30"
-            />
+            {myReviews.length === 0 ? (
+              <div className="py-10 text-center space-y-3">
+                <p className="text-xs text-[#8e8e93] leading-relaxed max-w-sm mx-auto">
+                  Solo podés agregar a tu vitrina juegos en los que ya hayas publicado una reseña.
+                </p>
+                <Link
+                  href="/catalogo"
+                  onClick={() => setShowcasePickerOpen(false)}
+                  className="inline-flex items-center px-4 py-2 rounded-md bg-white text-[#121212] text-xs font-medium hover:bg-neutral-200 transition-colors"
+                >
+                  Ir al catálogo y reseñar un juego
+                </Link>
+              </div>
+            ) : (
+              <>
+                <input
+                  type="text"
+                  value={pickerSearch}
+                  onChange={(e) => setPickerSearch(e.target.value)}
+                  placeholder="Filtrar entre tus juegos reseñados..."
+                  className="w-full bg-[#121212] border border-white/10 rounded-md px-3.5 py-2 text-sm text-white mb-4 focus:outline-none focus:border-white/30"
+                />
 
-            <div className="max-h-80 overflow-y-auto space-y-1.5 pr-1">
-              {pickerFilteredGames.map((game) => {
-                const selected = profile.featuredGameIds.includes(game.id);
-                return (
-                  <button
-                    key={game.id}
-                    type="button"
-                    onClick={() => toggleFeaturedGame(game.id)}
-                    className={`w-full flex items-center gap-3 p-2 rounded-lg border text-left transition-colors cursor-pointer ${
-                      selected
-                        ? "border-[#f5c518]/40 bg-[#f5c518]/10 text-white"
-                        : "border-white/[0.06] bg-[#141414] text-[#c8c8cc] hover:border-white/20"
-                    }`}
-                  >
-                    <div className="w-16 aspect-video rounded overflow-hidden shrink-0">
-                      <GameImage
-                        src={game.image}
-                        alt={game.title}
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                    <span className="flex-1 text-xs font-medium truncate">
-                      {game.title}
-                    </span>
-                    <span
-                      className={`w-5 h-5 rounded flex items-center justify-center border ${
-                        selected
-                          ? "bg-[#f5c518] border-[#f5c518] text-[#111111]"
-                          : "border-white/20"
-                      }`}
-                    >
-                      {selected && <Check className="w-3.5 h-3.5" strokeWidth={2.5} />}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+                <div className="max-h-80 overflow-y-auto space-y-1.5 pr-1">
+                  {myReviewedGames.map(({ game, myRating }) => {
+                    const selected = profile.featuredGameIds.includes(game.id);
+                    return (
+                      <button
+                        key={game.id}
+                        type="button"
+                        onClick={() => toggleFeaturedGame(game.id)}
+                        className={`w-full flex items-center gap-3 p-2 rounded-lg border text-left transition-colors cursor-pointer ${
+                          selected
+                            ? "border-[#f5c518]/40 bg-[#f5c518]/10 text-white"
+                            : "border-white/[0.06] bg-[#141414] text-[#c8c8cc] hover:border-white/20"
+                        }`}
+                      >
+                        <div className="w-16 aspect-video rounded overflow-hidden shrink-0">
+                          <GameImage
+                            src={game.image}
+                            alt={game.title}
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                        <span className="flex-1 text-xs font-medium truncate">
+                          {game.title}
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-[11px] text-[#e4e4e7] tabular-nums shrink-0 mr-1">
+                          <Star className="w-3 h-3 text-[#f5c518] fill-[#f5c518]" />
+                          {myRating}/10
+                        </span>
+                        <span
+                          className={`w-5 h-5 rounded flex items-center justify-center border ${
+                            selected
+                              ? "bg-[#f5c518] border-[#f5c518] text-[#111111]"
+                              : "border-white/20"
+                          }`}
+                        >
+                          {selected && <Check className="w-3.5 h-3.5" strokeWidth={2.5} />}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </>
+            )}
           </div>
         </div>
       )}
@@ -1431,7 +1690,7 @@ function PerfilContent() {
               type="text"
               value={pickerSearch}
               onChange={(e) => setPickerSearch(e.target.value)}
-              placeholder="Buscar juego del catálogo..."
+              placeholder={`Buscar entre ${games.length} juegos...`}
               className="w-full bg-[#121212] border border-white/10 rounded-md px-3.5 py-2 text-sm text-white mb-4 focus:outline-none focus:border-white/30"
             />
 
@@ -1471,6 +1730,11 @@ function PerfilContent() {
                   </button>
                 );
               })}
+              {!pickerSearch.trim() && games.length > PICKER_LIMIT && (
+                <p className="text-[11px] text-center text-[#6e6e73] py-2">
+                  Mostrando los primeros {PICKER_LIMIT} de {games.length} juegos · Escribí arriba para buscar cualquiera.
+                </p>
+              )}
             </div>
           </div>
         </div>

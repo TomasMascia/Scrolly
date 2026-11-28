@@ -65,18 +65,25 @@ export function StarRatingSelector({ value, onChange }: StarRatingSelectorProps)
         <span className="text-xs uppercase tracking-wider text-[#8e8e93]">
           Tu calificación (1 al 10)
         </span>
-        <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#f2f2f2] tabular-nums">
-          <Star className="w-4 h-4 text-[#f5c518] fill-[#f5c518]" />
-          {active} <span className="text-xs font-normal text-[#7a7a80]">/ 10</span>
-        </span>
+        {active > 0 ? (
+          <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#f2f2f2] tabular-nums">
+            <Star className="w-4 h-4 text-[#f5c518] fill-[#f5c518]" />
+            {active} <span className="text-xs font-normal text-[#7a7a80]">/ 10</span>
+          </span>
+        ) : (
+          <span className="inline-flex items-center gap-1.5 text-xs text-[#7a7a80]">
+            <Star className="w-3.5 h-3.5 text-[#58585e]" />
+            Sin calificar
+          </span>
+        )}
       </div>
       <div
-        className="grid grid-cols-10 gap-1"
+        className="grid grid-cols-5 sm:grid-cols-10 gap-1.5 sm:gap-1"
         onMouseLeave={() => setHovered(null)}
       >
         {Array.from({ length: 10 }, (_, idx) => {
           const score = idx + 1;
-          const filled = score <= active;
+          const filled = active > 0 && score <= active;
           return (
             <button
               key={score}

@@ -3,15 +3,15 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Search, X, Star, User } from "lucide-react";
+import { Search, X, Star, User, Home, LayoutGrid, MessageSquare } from "lucide-react";
 import { useScrolly } from "@/context/ScrollyContext";
 import { GameImage } from "@/components/GameImage";
 
 const NAV_LINKS = [
-  { href: "/", label: "Inicio" },
-  { href: "/catalogo", label: "Catálogo" },
-  { href: "/resenas", label: "Reseñas" },
-  { href: "/perfil", label: "Perfil" },
+  { href: "/", label: "Inicio", icon: Home },
+  { href: "/catalogo", label: "Catálogo", icon: LayoutGrid },
+  { href: "/resenas", label: "Reseñas", icon: MessageSquare },
+  { href: "/perfil", label: "Perfil", icon: User },
 ];
 
 export function Navbar() {
@@ -45,19 +45,19 @@ export function Navbar() {
   return (
     <>
       <header className="sticky top-0 z-40 w-full bg-[#1a1a1a]/95 backdrop-blur-md border-b border-white/[0.06]">
-        <div className="max-w-[1200px] mx-auto px-6 h-16 grid grid-cols-[1fr_auto_1fr] items-center">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 h-14 sm:h-16 flex md:grid md:grid-cols-[1fr_auto_1fr] items-center justify-between">
           {/* Izquierda: Logo Scrolly limpio */}
           <div className="flex items-center">
             <Link
               href="/"
-              className="text-[19px] font-normal tracking-tight text-[#ededed] hover:text-white transition-colors"
+              className="text-[18px] sm:text-[19px] font-normal tracking-tight text-[#ededed] hover:text-white transition-colors"
             >
               Scrolly
             </Link>
           </div>
 
-          {/* Centro: Navegación simétrica */}
-          <nav aria-label="Navegación principal" className="flex items-center gap-7 sm:gap-10">
+          {/* Centro: Navegación simétrica (Desktop/Tablet) */}
+          <nav aria-label="Navegación principal" className="hidden md:flex items-center gap-7 lg:gap-10">
             {NAV_LINKS.map((item) => {
               const active =
                 item.href === "/"
@@ -67,6 +67,7 @@ export function Navbar() {
                 <Link
                   key={item.href}
                   href={item.href}
+                  scroll={item.href !== "/catalogo"}
                   className={`text-[13px] tracking-wide transition-colors relative py-1 ${
                     active
                       ? "text-white font-medium"
@@ -83,7 +84,7 @@ export function Navbar() {
           </nav>
 
           {/* Derecha: Lupa discreta + Avatar / Ingresar */}
-          <div className="flex items-center justify-end gap-3">
+          <div className="flex items-center justify-end gap-2 sm:gap-3">
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
@@ -98,7 +99,7 @@ export function Navbar() {
               <Link
                 href="/perfil"
                 title={profile.displayName}
-                className="flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-full border border-white/10 hover:border-white/25 bg-[#141414] transition-colors"
+                className="flex items-center gap-2 p-1 sm:pl-1 sm:pr-2.5 sm:py-1 rounded-full border border-white/10 hover:border-white/25 bg-[#141414] transition-colors"
               >
                 {profile.avatarUrl ? (
                   <img
@@ -118,7 +119,7 @@ export function Navbar() {
             ) : (
               <Link
                 href="/login"
-                className="inline-flex items-center gap-1.5 text-xs px-3.5 py-1.5 rounded-full border border-white/15 text-[#ededed] hover:bg-white hover:text-[#111111] transition-colors"
+                className="inline-flex items-center gap-1.5 text-xs px-3 sm:px-3.5 py-1.5 rounded-full border border-white/15 text-[#ededed] hover:bg-white hover:text-[#111111] transition-colors"
               >
                 <User className="w-3.5 h-3.5" />
                 <span>Ingresar</span>
@@ -128,10 +129,44 @@ export function Navbar() {
         </div>
       </header>
 
+      {/* Barra inferior nativa para celular (oculta en md+) */}
+      <nav
+        aria-label="Navegación móvil"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#151517]/95 backdrop-blur-md border-t border-white/[0.08] pb-[env(safe-area-inset-bottom)]"
+      >
+        <div className="grid grid-cols-4 h-15">
+          {NAV_LINKS.map((item) => {
+            const Icon = item.icon;
+            const active =
+              item.href === "/"
+                ? pathname === "/"
+                : pathname.startsWith(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                scroll={item.href !== "/catalogo"}
+                className={`relative flex flex-col items-center justify-center gap-1 transition-colors ${
+                  active ? "text-white" : "text-[#7e7e86] active:text-white"
+                }`}
+              >
+                {active && (
+                  <span className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-[2px] rounded-full bg-white" />
+                )}
+                <Icon className="w-[18px] h-[18px]" strokeWidth={active ? 2.1 : 1.7} />
+                <span className={`text-[10px] leading-none ${active ? "font-medium" : "font-normal"}`}>
+                  {item.label}
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
+
       {/* Modal de búsqueda minimalista */}
       {searchOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-start justify-center pt-24 px-4"
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-start justify-center pt-12 sm:pt-24 px-3 sm:px-4"
           onClick={() => setSearchOpen(false)}
         >
           <div
@@ -145,7 +180,7 @@ export function Navbar() {
                 autoFocus
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Buscar juego o género (ej: Souls, Elden Ring, Terror)..."
+                placeholder="Buscar juego o género (ej: Souls, Elden Ring)..."
                 className="flex-1 bg-transparent text-sm text-white placeholder:text-[#6e6e73] focus:outline-none"
               />
               <button
@@ -157,7 +192,7 @@ export function Navbar() {
               </button>
             </div>
 
-            <div className="max-h-80 overflow-y-auto">
+            <div className="max-h-[62vh] sm:max-h-80 overflow-y-auto">
               {!query.trim() ? (
                 <p className="px-4 py-6 text-center text-xs text-[#7a7a80]">
                   Escribí para buscar entre los {games.length} juegos del catálogo de Scrolly.

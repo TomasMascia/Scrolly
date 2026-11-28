@@ -1,13 +1,96 @@
 "use client";
 
-import React, { use, useMemo, useState } from "react";
+import React, { use, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, FolderPlus, Heart, Star, Trash2, Check } from "lucide-react";
+import {
+  ArrowLeft,
+  FolderPlus,
+  Heart,
+  Star,
+  Trash2,
+  Check,
+  ExternalLink,
+  Calendar,
+  Building2,
+  Layers,
+  Monitor,
+  Play,
+  Sparkles,
+  Tag,
+  X,
+} from "lucide-react";
 import { useScrolly } from "@/context/ScrollyContext";
 import { getYouTubeEmbedUrl } from "@/lib/catalog";
+import { getGameSagaInfo, getSimilarGames } from "@/lib/recommendations";
+import { GameCard } from "@/components/GameCard";
 import { GameImage } from "@/components/GameImage";
+import { ScrollyGameCase, ScrollyGameCaseSkeleton } from "@/components/ScrollyGameCase";
 import { StarRatingBadge, StarRatingSelector } from "@/components/RatingStar";
 import { GroupPickerModal } from "@/components/GroupPickerModal";
+
+interface ExternalPlatformInfo {
+  steam: {
+    appId: number | null;
+    ratingPercent: number | null;
+    ratingOutOf10: number | null;
+    ratingText: string | null;
+    ratingCount: number;
+    storeUrl: string | null;
+    isFree: boolean;
+    priceFormatted: string | null;
+    initialPriceFormatted: string | null;
+    discountPercent: number;
+  } | null;
+  playstation: {
+    ratingOutOf5: number | null;
+    ratingOutOf10: number | null;
+    ratingCount: number;
+    platforms: string[];
+    storeUrl: string;
+  } | null;
+  xbox: {
+    productId: string;
+    title: string;
+    ratingOutOf5: number | null;
+    ratingOutOf10: number | null;
+    ratingCount: number;
+    storeUrl: string;
+  } | null;
+  metacritic: {
+    score: number;
+    url: string | null;
+  } | null;
+  metadata: {
+    developers: string[];
+    publishers: string[];
+    releaseDate: string | null;
+    platforms: string[];
+    controllerSupport: string | null;
+    shortDescription: string | null;
+    coverUrl?: string | null;
+    screenshots: string[];
+  };
+}
+
+const EXTERNAL_GAME_CACHE = new Map<string, ExternalPlatformInfo>();
+
+function extractYouTubeId(embedUrl?: string | null): string | null {
+  if (!embedUrl) return null;
+  const m = embedUrl.match(/\/embed\/([A-Za-z0-9_-]{6,})/);
+  return m?.[1] ?? null;
+}
+
+function extractSteamAppId(url?: string | null): string {
+  if (!url) return "";
+  const match = url.match(/\/steam\/apps\/(\d+)\//i);
+  return match?.[1] ?? "";
+}
+
+function formatCompactCount(n: number): string {
+  if (n >= 1000000) return `${(n / 1000000).toFixed(1)}M`;
+  if (n >= 1000) return `${(n / 1000).toFixed(1)}k`;
+  return String(n);
+}
 
 export default function JuegoDetailPage({
   params,
@@ -16,6 +99,7 @@ export default function JuegoDetailPage({
 }) {
   const { slug } = use(params);
   const {
+    games,
     getGameBySlug,
     reviews,
     profile,
@@ -24,10 +108,49 @@ export default function JuegoDetailPage({
     upsertReview,
     deleteReview,
     toggleFeaturedGame,
+    getReviewLikeCount,
+    hasLikedReview,
+    toggleReviewLike,
   } = useScrolly();
 
   const game = getGameBySlug(slug);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [extInfo, setExtInfo] = useState<ExternalPlatformInfo | null>(() =>
+    EXTERNAL_GAME_CACHE.get(slug) ?? null
+  );
+  const [extLoading, setExtLoading] = useState(() => !EXTERNAL_GAME_CACHE.has(slug));
+  const [lightboxShot, setLightboxShot] = useState<string | null>(null);
+  const [trailerPlaying, setTrailerPlaying] = useState(false);
+  const [coverIdx, setCoverIdx] = useState(0);
+  const [coverExhausted, setCoverExhausted] = useState(false);
+
+  // Solo portadas verticales oficiales desde APIs externas (Steam 600x900, Xbox Poster, PlayStation)
+  const apiCoverCandidates = useMemo(() => {
+    if (!game) return [] as string[];
+    const immediateAppId =
+      extractSteamAppId(game.image) || extractSteamAppId(game.banner);
+    const resolvedAppId =
+      immediateAppId || (extInfo?.steam?.appId ? String(extInfo.steam.appId) : "");
+
+    const list: string[] = [];
+    if (resolvedAppId) {
+      list.push(
+        `https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/${resolvedAppId}/library_600x900_2x.jpg`,
+        `https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/${resolvedAppId}/library_600x900.jpg`
+      );
+    }
+    if (extInfo?.metadata?.coverUrl) {
+      list.push(extInfo.metadata.coverUrl);
+    }
+    return Array.from(new Set(list));
+  }, [game, extInfo?.steam?.appId, extInfo?.metadata?.coverUrl]);
+
+  const candidatesKey = apiCoverCandidates.join("|");
+
+  useEffect(() => {
+    setCoverIdx(0);
+    setCoverExhausted(false);
+  }, [slug, candidatesKey]);
 
   const gameReviews = useMemo(
     () => (game ? reviews.filter((r) => r.gameId === game.id) : []),
@@ -39,11 +162,65 @@ export default function JuegoDetailPage({
     [gameReviews, profile]
   );
 
-  const [rating, setRating] = useState<number>(myReview?.rating ?? 8);
+  const sagaInfo = useMemo(
+    () => (game ? getGameSagaInfo(game, games) : null),
+    [game, games]
+  );
+
+  const similarGames = useMemo(() => {
+    if (!game) return [];
+    const excludeIds = new Set<number>(sagaInfo?.otherGames.map((g) => g.id) ?? []);
+    return getSimilarGames(game, games, excludeIds, 4);
+  }, [game, games, sagaInfo]);
+
+  const [rating, setRating] = useState<number>(myReview?.rating ?? 0);
   const [reviewTitle, setReviewTitle] = useState<string>(myReview?.title ?? "");
   const [reviewBody, setReviewBody] = useState<string>(myReview?.body ?? "");
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState("");
+
+  useEffect(() => {
+    setRating(myReview?.rating ?? 0);
+    setReviewTitle(myReview?.title ?? "");
+    setReviewBody(myReview?.body ?? "");
+  }, [myReview?.id, myReview?.rating, myReview?.title, myReview?.body]);
+
+  // Consultar calificaciones e info multiplataforma (con caché cliente instantánea)
+  useEffect(() => {
+    setTrailerPlaying(false);
+    if (!game) return;
+    const cached = EXTERNAL_GAME_CACHE.get(game.slug);
+    if (cached) {
+      setExtInfo(cached);
+      setExtLoading(false);
+      return;
+    }
+
+    let active = true;
+    setExtInfo(null);
+    setExtLoading(true);
+    const appId = extractSteamAppId(game.image) || extractSteamAppId(game.banner);
+    const paramsStr = new URLSearchParams({ title: game.title, slug: game.slug });
+    if (appId) paramsStr.set("steamAppId", appId);
+
+    fetch(`/api/external-game?${paramsStr.toString()}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!active) return;
+        if (data && !data.error) {
+          EXTERNAL_GAME_CACHE.set(game.slug, data);
+          setExtInfo(data);
+        }
+        setExtLoading(false);
+      })
+      .catch(() => {
+        if (active) setExtLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [game]);
 
   if (!game) {
     return (
@@ -62,9 +239,16 @@ export default function JuegoDetailPage({
   const embedUrl = getYouTubeEmbedUrl(game.trailer);
   const isFeaturedInProfile = Boolean(profile?.featuredGameIds.includes(game.id));
   const assignedGroups = groups.filter((g) => g.gameIds.includes(game.id));
+  const displayDescription = game.description || extInfo?.metadata?.shortDescription || null;
+  const activeApiCover = !coverExhausted ? apiCoverCandidates[coverIdx] ?? null : null;
+  const showCoverColumn = Boolean(activeApiCover) || (extLoading && !coverExhausted);
 
   const handleReviewSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (rating < 1) {
+      setFeedback("Elegí una calificación del 1 al 10 antes de publicar.");
+      return;
+    }
     if (!reviewBody.trim()) return;
     setSubmitting(true);
     setFeedback("");
@@ -80,17 +264,23 @@ export default function JuegoDetailPage({
   return (
     <div className="w-full">
       {/* Banner panorámico superior */}
-      <div className="relative w-full h-[42vh] min-h-[300px] max-h-[460px] overflow-hidden bg-[#0e0e0e]">
+      <div className="relative w-full h-[30vh] min-h-[210px] sm:h-[42vh] sm:min-h-[300px] max-h-[460px] overflow-hidden bg-[#0e0e0e]">
         <GameImage
           src={game.banner || game.image}
           alt={game.title}
+          priority
           className="w-full h-full object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#141414] via-[#141414]/45 to-black/30" />
 
-        <div className="absolute top-6 left-0 right-0 max-w-[1120px] mx-auto px-6">
+        <div
+          className={`absolute top-4 sm:top-6 left-0 right-0 mx-auto px-4 sm:px-6 ${
+            showCoverColumn ? "max-w-[1400px]" : "max-w-[1120px]"
+          }`}
+        >
           <Link
             href="/catalogo"
+            scroll={false}
             className="inline-flex items-center gap-1.5 text-xs text-[#d4d4d8] bg-black/50 backdrop-blur-md border border-white/10 px-3 py-1.5 rounded-full hover:text-white transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
@@ -99,10 +289,70 @@ export default function JuegoDetailPage({
         </div>
       </div>
 
-      {/* Contenido principal en 2 columnas simétricas */}
-      <div className="max-w-[1120px] mx-auto px-6 -mt-20 relative z-10 grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-12">
-        {/* Columna izquierda: Ficha, tráiler y reseñas */}
-        <div className="space-y-10">
+      {/* Contenido principal: Portada API izquierda (si existe) + Ficha central + Acciones derecha */}
+      <div
+        className={`mx-auto px-4 sm:px-6 -mt-20 sm:-mt-24 relative z-10 grid grid-cols-1 items-start ${
+          showCoverColumn
+            ? "max-w-[1400px] lg:grid-cols-[248px_minmax(0,1fr)_330px] xl:grid-cols-[276px_minmax(0,1fr)_345px] gap-7 sm:gap-8 xl:gap-10"
+            : "max-w-[1120px] lg:grid-cols-[1fr_360px] gap-8 sm:gap-12"
+        }`}
+      >
+        {/* Columna izquierda: Caja física estilo PlayStation con frente y contraportada 3D */}
+        {showCoverColumn && (
+          <div className="lg:sticky lg:top-24 flex justify-center lg:block">
+            {activeApiCover ? (
+              <ScrollyGameCase
+                src={activeApiCover}
+                title={game.title}
+                genres={game.genre}
+                description={displayDescription}
+                banner={game.banner}
+                fallbackImage={game.image}
+                screenshots={extInfo?.metadata?.screenshots}
+                ratings={{
+                  scrollyAvg: game.avgRating,
+                  scrollyCount: game.reviewCount,
+                  playstation: extInfo?.playstation
+                    ? {
+                        ratingOutOf5: extInfo.playstation.ratingOutOf5,
+                        ratingCount: extInfo.playstation.ratingCount,
+                      }
+                    : null,
+                  steam: extInfo?.steam
+                    ? {
+                        ratingPercent: extInfo.steam.ratingPercent,
+                        ratingText: extInfo.steam.ratingText,
+                      }
+                    : null,
+                  xbox: extInfo?.xbox
+                    ? {
+                        ratingOutOf5: extInfo.xbox.ratingOutOf5,
+                        ratingCount: extInfo.xbox.ratingCount,
+                      }
+                    : null,
+                  metacritic: extInfo?.metacritic
+                    ? { score: extInfo.metacritic.score }
+                    : null,
+                }}
+                developer={extInfo?.metadata?.developers?.[0] ?? null}
+                releaseDate={extInfo?.metadata?.releaseDate ?? null}
+                platforms={extInfo?.metadata?.platforms ?? []}
+                onError={() => {
+                  if (coverIdx < apiCoverCandidates.length - 1) {
+                    setCoverIdx((idx) => idx + 1);
+                  } else {
+                    setCoverExhausted(true);
+                  }
+                }}
+              />
+            ) : (
+              <ScrollyGameCaseSkeleton />
+            )}
+          </div>
+        )}
+
+        {/* Columna central: Ficha, calificaciones multiplataforma, capturas, tráiler y reseñas */}
+        <div className="space-y-9 min-w-0 lg:pt-4">
           <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-2">
               {game.genre.map((gen) => (
@@ -113,7 +363,17 @@ export default function JuegoDetailPage({
                   {gen}
                 </span>
               ))}
-              {game.price === 0 ? (
+              {extInfo?.steam?.priceFormatted ? (
+                <span className="inline-flex items-center gap-1.5 text-[11px] px-2.5 py-0.5 rounded-full bg-white/[0.07] text-[#e4e4e7]">
+                  <Tag className="w-3 h-3 text-[#8e8e93]" />
+                  Steam {extInfo.steam.priceFormatted}
+                  {extInfo.steam.discountPercent > 0 && (
+                    <span className="text-emerald-400 font-medium">
+                      -{extInfo.steam.discountPercent}%
+                    </span>
+                  )}
+                </span>
+              ) : game.price === 0 ? (
                 <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-white/10 text-white">
                   Free to Play
                 </span>
@@ -128,6 +388,7 @@ export default function JuegoDetailPage({
               {game.title}
             </h1>
 
+            {/* Calificación principal Scrolly */}
             <div className="flex items-center gap-4 pt-1">
               <StarRatingBadge
                 rating={game.avgRating}
@@ -137,27 +398,318 @@ export default function JuegoDetailPage({
               />
             </div>
 
-            {game.description && (
+            {displayDescription && (
               <p className="text-sm text-[#b4b4ba] leading-relaxed max-w-2xl">
-                {game.description}
+                {displayDescription}
               </p>
             )}
           </div>
 
-          {/* Tráiler embebido */}
+          {/* CALIFICACIONES EN OTRAS PLATAFORMAS (Scrolly + PlayStation + Steam + Xbox + Metacritic) */}
+          <section className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-[11px] uppercase tracking-[0.2em] text-[#8e8e93]">
+                Calificaciones por plataforma
+              </h2>
+              {extLoading && (
+                <span className="text-[11px] text-[#6e6e73]">
+                  Consultando PlayStation, Steam y Xbox...
+                </span>
+              )}
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+              {/* Scrolly (Base principal) */}
+              <div className="rounded-xl border border-white/15 bg-[#1a1a1d] p-4 flex flex-col justify-between">
+                <p className="text-[10px] uppercase tracking-[0.18em] text-[#a1a1a6]">
+                  Scrolly · Main
+                </p>
+                <div className="mt-2 flex items-baseline gap-1">
+                  <Star className="w-4 h-4 text-[#f5c518] fill-[#f5c518] self-center mr-0.5" />
+                  <span className="text-xl font-semibold text-white tabular-nums">
+                    {game.avgRating > 0 ? game.avgRating.toFixed(1) : "—"}
+                  </span>
+                  {game.avgRating > 0 && (
+                    <span className="text-[11px] text-[#7a7a80]">/10</span>
+                  )}
+                </div>
+                <p className="text-[11px] text-[#7a7a80] mt-1">
+                  {game.reviewCount} {game.reviewCount === 1 ? "reseña" : "reseñas"}
+                </p>
+              </div>
+
+              {/* PlayStation */}
+              <div className="rounded-xl border border-white/[0.07] bg-[#171719] p-4 flex flex-col justify-between">
+                <div className="flex items-center justify-between gap-1">
+                  <p className="text-[10px] uppercase tracking-[0.18em] text-[#8e8e93]">
+                    PlayStation
+                  </p>
+                  {extInfo?.playstation?.storeUrl && (
+                    <a
+                      href={extInfo.playstation.storeUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title="Ver en PlayStation Store"
+                      className="text-[#6e6e73] hover:text-white transition-colors"
+                    >
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  )}
+                </div>
+                {extLoading ? (
+                  <div className="h-7 w-16 rounded bg-white/[0.06] animate-pulse mt-2" />
+                ) : extInfo?.playstation?.ratingOutOf5 ? (
+                  <>
+                    <div className="mt-2 flex items-baseline gap-1">
+                      <Star className="w-3.5 h-3.5 text-sky-400 fill-sky-400 self-center mr-0.5" />
+                      <span className="text-xl font-semibold text-white tabular-nums">
+                        {extInfo.playstation.ratingOutOf5.toFixed(1)}
+                      </span>
+                      <span className="text-[11px] text-[#7a7a80]">/5</span>
+                    </div>
+                    <p className="text-[11px] text-[#8e8e93] mt-1 truncate">
+                      {extInfo.playstation.ratingOutOf10?.toFixed(1)}/10 ·{" "}
+                      {formatCompactCount(extInfo.playstation.ratingCount)} votos
+                    </p>
+                  </>
+                ) : extInfo?.playstation ? (
+                  <>
+                    <p className="mt-2 text-xs font-medium text-[#e4e4e7]">
+                      {extInfo.playstation.platforms.join(" · ") || "PS5"}
+                    </p>
+                    <p className="text-[11px] text-[#7a7a80] mt-1">
+                      En PlayStation Store
+                    </p>
+                  </>
+                ) : (
+                  <p className="mt-2 text-xs text-[#6e6e73]">No disponible</p>
+                )}
+              </div>
+
+              {/* Steam */}
+              <div className="rounded-xl border border-white/[0.07] bg-[#171719] p-4 flex flex-col justify-between">
+                <div className="flex items-center justify-between gap-1">
+                  <p className="text-[10px] uppercase tracking-[0.18em] text-[#8e8e93]">
+                    Steam
+                  </p>
+                  {extInfo?.steam?.storeUrl && (
+                    <a
+                      href={extInfo.steam.storeUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title="Ver en Steam"
+                      className="text-[#6e6e73] hover:text-white transition-colors"
+                    >
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  )}
+                </div>
+                {extLoading ? (
+                  <div className="h-7 w-16 rounded bg-white/[0.06] animate-pulse mt-2" />
+                ) : extInfo?.steam?.ratingPercent ? (
+                  <>
+                    <div className="mt-2 flex items-baseline gap-1">
+                      <span className="text-xl font-semibold text-white tabular-nums">
+                        {extInfo.steam.ratingPercent}%
+                      </span>
+                      <span className="text-[11px] text-[#7a7a80]">pos.</span>
+                    </div>
+                    <p className="text-[11px] text-[#8e8e93] mt-1 truncate">
+                      {extInfo.steam.ratingText ||
+                        `${formatCompactCount(extInfo.steam.ratingCount)} votos`}
+                    </p>
+                  </>
+                ) : extInfo?.steam?.ratingCount ? (
+                  <>
+                    <p className="mt-2 text-base font-semibold text-white tabular-nums">
+                      {formatCompactCount(extInfo.steam.ratingCount)}
+                    </p>
+                    <p className="text-[11px] text-[#7a7a80] mt-1">recomendaciones</p>
+                  </>
+                ) : (
+                  <p className="mt-2 text-xs text-[#6e6e73]">Sin datos en Steam</p>
+                )}
+              </div>
+
+              {/* Xbox */}
+              <div className="rounded-xl border border-white/[0.07] bg-[#171719] p-4 flex flex-col justify-between">
+                <div className="flex items-center justify-between gap-1">
+                  <p className="text-[10px] uppercase tracking-[0.18em] text-[#8e8e93]">
+                    Xbox
+                  </p>
+                  {extInfo?.xbox?.storeUrl && (
+                    <a
+                      href={extInfo.xbox.storeUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title="Ver en Xbox Store"
+                      className="text-[#6e6e73] hover:text-white transition-colors"
+                    >
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  )}
+                </div>
+                {extLoading ? (
+                  <div className="h-7 w-16 rounded bg-white/[0.06] animate-pulse mt-2" />
+                ) : extInfo?.xbox?.ratingOutOf5 ? (
+                  <>
+                    <div className="mt-2 flex items-baseline gap-1">
+                      <Star className="w-3.5 h-3.5 text-emerald-400 fill-emerald-400 self-center mr-0.5" />
+                      <span className="text-xl font-semibold text-white tabular-nums">
+                        {extInfo.xbox.ratingOutOf5.toFixed(1)}
+                      </span>
+                      <span className="text-[11px] text-[#7a7a80]">/5</span>
+                    </div>
+                    <p className="text-[11px] text-[#8e8e93] mt-1 truncate">
+                      {extInfo.xbox.ratingOutOf10?.toFixed(1)}/10 ·{" "}
+                      {formatCompactCount(extInfo.xbox.ratingCount)} votos
+                    </p>
+                  </>
+                ) : extInfo?.xbox ? (
+                  <>
+                    <p className="mt-2 text-xs font-medium text-[#e4e4e7]">
+                      Xbox Store
+                    </p>
+                    <p className="text-[11px] text-[#7a7a80] mt-1">
+                      Ficha oficial
+                    </p>
+                  </>
+                ) : (
+                  <p className="mt-2 text-xs text-[#6e6e73]">No disponible</p>
+                )}
+              </div>
+
+              {/* Metacritic */}
+              <div className="rounded-xl border border-white/[0.07] bg-[#171719] p-4 flex flex-col justify-between">
+                <div className="flex items-center justify-between gap-1">
+                  <p className="text-[10px] uppercase tracking-[0.18em] text-[#8e8e93]">
+                    Metacritic
+                  </p>
+                  {extInfo?.metacritic?.url && (
+                    <a
+                      href={extInfo.metacritic.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title="Ver en Metacritic"
+                      className="text-[#6e6e73] hover:text-white transition-colors"
+                    >
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  )}
+                </div>
+                {extLoading ? (
+                  <div className="h-7 w-14 rounded bg-white/[0.06] animate-pulse mt-2" />
+                ) : extInfo?.metacritic ? (
+                  <>
+                    <div className="mt-2 flex items-baseline gap-1">
+                      <span className="text-xl font-semibold text-white tabular-nums">
+                        {extInfo.metacritic.score}
+                      </span>
+                      <span className="text-[11px] text-[#7a7a80]">/100</span>
+                    </div>
+                    <p className="text-[11px] text-[#8e8e93] mt-1">Crítica prensa</p>
+                  </>
+                ) : (
+                  <p className="mt-2 text-xs text-[#6e6e73]">Sin puntaje</p>
+                )}
+              </div>
+            </div>
+
+            {/* Datos técnicos multiplataforma (Estudio, Fecha, Plataformas) */}
+            {extInfo?.metadata &&
+              (extInfo.metadata.developers.length > 0 ||
+                extInfo.metadata.releaseDate ||
+                extInfo.metadata.platforms.length > 0) && (
+                <div className="rounded-xl border border-white/[0.06] bg-[#161618] px-4 py-3.5 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-[#a1a1a6]">
+                  {extInfo.metadata.developers.length > 0 && (
+                    <span className="inline-flex items-center gap-1.5">
+                      <Building2 className="w-3.5 h-3.5 text-[#6e6e73]" />
+                      <span className="text-[#e4e4e7]">
+                        {extInfo.metadata.developers[0]}
+                      </span>
+                    </span>
+                  )}
+                  {extInfo.metadata.releaseDate && (
+                    <span className="inline-flex items-center gap-1.5">
+                      <Calendar className="w-3.5 h-3.5 text-[#6e6e73]" />
+                      <span>{extInfo.metadata.releaseDate}</span>
+                    </span>
+                  )}
+                  {extInfo.metadata.platforms.length > 0 && (
+                    <span className="inline-flex items-center gap-1.5">
+                      <Monitor className="w-3.5 h-3.5 text-[#6e6e73]" />
+                      <span>{extInfo.metadata.platforms.join(" · ")}</span>
+                    </span>
+                  )}
+                </div>
+              )}
+          </section>
+
+          {/* Galería de capturas HD desde Steam */}
+          {extInfo?.metadata?.screenshots && extInfo.metadata.screenshots.length > 0 && (
+            <section className="space-y-3">
+              <h2 className="text-[11px] uppercase tracking-[0.2em] text-[#8e8e93]">
+                Capturas del juego
+              </h2>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                {extInfo.metadata.screenshots.map((shot, i) => (
+                  <button
+                    key={shot}
+                    type="button"
+                    onClick={() => setLightboxShot(shot)}
+                    className="aspect-video rounded-md overflow-hidden border border-white/[0.07] bg-[#181818] hover:border-white/25 transition-all cursor-pointer"
+                  >
+                    <img
+                      src={shot}
+                      alt={`${game.title} captura ${i + 1}`}
+                      loading="lazy"
+                      className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+                    />
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Tráiler embebido (carga diferida al clic para evitar 1.2MB de YouTube en cada visita) */}
           {embedUrl && (
             <section className="space-y-3">
-              <h2 className="text-xs uppercase tracking-[0.18em] text-[#8e8e93]">
+              <h2 className="text-[11px] uppercase tracking-[0.2em] text-[#8e8e93]">
                 Tráiler oficial
               </h2>
-              <div className="aspect-video w-full overflow-hidden rounded-md border border-white/[0.08] bg-black">
-                <iframe
-                  src={embedUrl}
-                  title={`Tráiler de ${game.title}`}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                  className="w-full h-full"
-                />
+              <div className="relative aspect-video w-full overflow-hidden rounded-md border border-white/[0.08] bg-black">
+                {trailerPlaying ? (
+                  <iframe
+                    src={`${embedUrl}?autoplay=1`}
+                    title={`Tráiler de ${game.title}`}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                    className="w-full h-full"
+                  />
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setTrailerPlaying(true)}
+                    className="group relative w-full h-full cursor-pointer focus:outline-none"
+                  >
+                    <img
+                      src={
+                        extractYouTubeId(embedUrl)
+                          ? `https://i.ytimg.com/vi/${extractYouTubeId(embedUrl)}/hqdefault.jpg`
+                          : game.banner || game.image
+                      }
+                      alt={`Reproducir tráiler de ${game.title}`}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-cover opacity-80 group-hover:opacity-95 group-hover:scale-[1.02] transition-all duration-300"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-black/25 flex items-center justify-center">
+                      <span className="w-16 h-16 rounded-full bg-white/95 text-[#121212] flex items-center justify-center shadow-2xl group-hover:scale-110 transition-transform duration-300">
+                        <Play className="w-6 h-6 fill-current ml-0.5" />
+                      </span>
+                    </div>
+                  </button>
+                )}
               </div>
             </section>
           )}
@@ -173,7 +725,7 @@ export default function JuegoDetailPage({
 
             {gameReviews.length === 0 ? (
               <div className="rounded-lg border border-white/[0.06] bg-[#181818] p-8 text-center text-sm text-[#7a7a80]">
-                Todavía no hay reseñas para {game.title}. Sé el primero en calificarlo del 1 al 10.
+                Todavía no hay reseñas en Scrolly para {game.title}. Sé el primero en calificarlo del 1 al 10.
               </div>
             ) : (
               <div className="space-y-4">
@@ -212,6 +764,24 @@ export default function JuegoDetailPage({
                         </Link>
 
                         <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => toggleReviewLike(rev.id)}
+                            title={hasLikedReview(rev.id) ? "Quitar like" : "Dar like"}
+                            className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs transition-colors cursor-pointer ${
+                              hasLikedReview(rev.id)
+                                ? "border-rose-400/40 bg-rose-500/15 text-rose-300"
+                                : "border-white/10 bg-[#121212] text-[#8e8e93] hover:text-white hover:border-white/25"
+                            }`}
+                          >
+                            <Heart
+                              className={`w-3.5 h-3.5 ${
+                                hasLikedReview(rev.id) ? "fill-rose-400 text-rose-400" : ""
+                              }`}
+                            />
+                            <span className="tabular-nums">{getReviewLikeCount(rev.id)}</span>
+                          </button>
+
                           <span className="inline-flex items-center gap-1 rounded-full bg-[#121212] border border-white/10 px-2.5 py-1 text-xs font-semibold text-white tabular-nums">
                             <Star className="w-3.5 h-3.5 text-[#f5c518] fill-[#f5c518]" />
                             {rev.rating}
@@ -246,7 +816,6 @@ export default function JuegoDetailPage({
 
         {/* Columna derecha: Acciones (Grupos, Vitrina y Formulario de reseña 1-10) */}
         <aside className="space-y-6">
-          {/* Card de Organización */}
           <div className="rounded-xl border border-white/[0.08] bg-[#181818] p-5 space-y-3">
             <p className="text-[11px] uppercase tracking-[0.18em] text-[#7a7a80]">
               Organizar en mi perfil
@@ -280,11 +849,19 @@ export default function JuegoDetailPage({
             {isAuthenticated && (
               <button
                 type="button"
+                disabled={!isFeaturedInProfile && !myReview}
                 onClick={() => toggleFeaturedGame(game.id)}
-                className={`w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-md border text-xs transition-colors cursor-pointer ${
+                title={
+                  !isFeaturedInProfile && !myReview
+                    ? "Primero publicá una reseña de este juego para sumarlo a tu vitrina"
+                    : undefined
+                }
+                className={`w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-md border text-xs transition-colors ${
                   isFeaturedInProfile
-                    ? "border-[#f5c518]/40 bg-[#f5c518]/10 text-[#f5c518]"
-                    : "border-white/10 bg-[#141414] text-[#d4d4d8] hover:border-white/25 hover:text-white"
+                    ? "border-[#f5c518]/40 bg-[#f5c518]/10 text-[#f5c518] cursor-pointer"
+                    : !myReview
+                    ? "border-white/[0.06] bg-[#141414] text-[#6e6e73] cursor-not-allowed"
+                    : "border-white/10 bg-[#141414] text-[#d4d4d8] hover:border-white/25 hover:text-white cursor-pointer"
                 }`}
               >
                 <Heart
@@ -292,12 +869,13 @@ export default function JuegoDetailPage({
                 />
                 {isFeaturedInProfile
                   ? "En mi marco de preferidos"
-                  : "Fijar en mi marco de preferidos"}
+                  : myReview
+                  ? "Fijar en mi marco de preferidos"
+                  : "Reseñá este juego para fijarlo"}
               </button>
             )}
           </div>
 
-          {/* Card de Reseña (1 al 10 con estrella) */}
           <div className="rounded-xl border border-white/[0.08] bg-[#181818] p-5 space-y-4">
             <h2 className="text-sm font-medium text-white">
               {myReview ? "Editar tu reseña" : "Escribir reseña"}
@@ -344,7 +922,7 @@ export default function JuegoDetailPage({
 
                 <button
                   type="submit"
-                  disabled={submitting || !reviewBody.trim()}
+                  disabled={submitting || rating < 1 || !reviewBody.trim()}
                   className="w-full py-2.5 rounded-md bg-white text-[#121212] text-xs font-medium hover:bg-neutral-200 disabled:opacity-40 transition-colors cursor-pointer"
                 >
                   {submitting
@@ -358,6 +936,84 @@ export default function JuegoDetailPage({
           </div>
         </aside>
       </div>
+
+      {/* SECCIONES DE DESCUBRIMIENTO: SAGA + JUEGOS DEL MISMO ESTILO */}
+      {(sagaInfo || similarGames.length > 0) && (
+        <div
+          className={`mx-auto px-4 sm:px-6 mt-12 sm:mt-16 space-y-12 sm:space-y-14 ${
+            showCoverColumn ? "max-w-[1400px]" : "max-w-[1120px]"
+          }`}
+        >
+          {/* Parte de una saga (ej. The Last of Us Part I -> recomienda Part II) */}
+          {sagaInfo && (
+            <section
+              id="saga-section"
+              className="pt-8 sm:pt-10 border-t border-white/[0.06] space-y-5 sm:space-y-6 scroll-mt-24"
+            >
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <p className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.2em] text-[#f5c518]/90">
+                    <Layers className="w-3.5 h-3.5" />
+                    Parte de una saga · {sagaInfo.totalInCatalog} entregas
+                  </p>
+                  <h2 className="text-base sm:text-lg font-medium text-white mt-1">
+                    Más de la saga {sagaInfo.name}
+                  </h2>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-3.5 gap-y-6 sm:gap-x-7 sm:gap-y-9">
+                {sagaInfo.otherGames.map((sagaGame) => (
+                  <GameCard key={sagaGame.id} game={sagaGame} showRatingAlways />
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Recomendaciones del mismo estilo */}
+          {similarGames.length > 0 && (
+            <section className="pt-8 sm:pt-10 border-t border-white/[0.06] space-y-5 sm:space-y-6">
+              <div>
+                <p className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.2em] text-[#7a7a80]">
+                  <Sparkles className="w-3.5 h-3.5 text-[#a1a1a6]" />
+                  Juegos del mismo estilo
+                </p>
+                <h2 className="text-base sm:text-lg font-medium text-white mt-1">
+                  Si te gustó {game.title}, también te pueden interesar
+                </h2>
+              </div>
+
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-3.5 gap-y-6 sm:gap-x-7 sm:gap-y-9">
+                {similarGames.map((simGame) => (
+                  <GameCard key={simGame.id} game={simGame} />
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
+      )}
+
+      {/* Lightbox de captura HD */}
+      {lightboxShot && (
+        <div
+          className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4"
+          onClick={() => setLightboxShot(null)}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxShot(null)}
+            className="absolute top-5 right-5 p-2 rounded-full bg-white/10 text-white hover:bg-white/20 cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+          <img
+            src={lightboxShot}
+            alt={game.title}
+            className="max-w-5xl max-h-[85vh] rounded-lg border border-white/10 shadow-2xl object-contain"
+            onClick={(e) => e.stopPropagation()}
+          />
+        </div>
+      )}
 
       {pickerOpen && (
         <GroupPickerModal game={game} onClose={() => setPickerOpen(false)} />

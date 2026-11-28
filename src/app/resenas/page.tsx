@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
-import { Star, Plus, X, Pin, Search } from "lucide-react";
+import { Star, Plus, X, Pin, Search, Heart } from "lucide-react";
 import { useScrolly } from "@/context/ScrollyContext";
 import { GameImage } from "@/components/GameImage";
 import { StarRatingSelector } from "@/components/RatingStar";
@@ -16,15 +16,18 @@ export default function ResenasPage() {
     getGameById,
     upsertReview,
     toggleFeaturedReview,
+    getReviewLikeCount,
+    hasLikedReview,
+    toggleReviewLike,
   } = useScrolly();
 
   const [query, setQuery] = useState("");
-  const [sortBy, setSortBy] = useState<"recent" | "highest" | "lowest">("recent");
+  const [sortBy, setSortBy] = useState<"recent" | "liked" | "highest" | "lowest">("recent");
   const [modalOpen, setModalOpen] = useState(false);
 
-  // Form nueva reseña
+  // Form nueva reseña (arranca sin calificar = 0)
   const [selectedGameId, setSelectedGameId] = useState<number>(games[0]?.id ?? 1);
-  const [rating, setRating] = useState<number>(9);
+  const [rating, setRating] = useState<number>(0);
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [saving, setSaving] = useState(false);
@@ -44,14 +47,20 @@ export default function ResenasPage() {
     });
 
     const sorted = [...list];
-    if (sortBy === "highest") sorted.sort((a, b) => b.rating - a.rating);
+    if (sortBy === "liked") {
+      sorted.sort((a, b) => getReviewLikeCount(b.id) - getReviewLikeCount(a.id));
+    } else if (sortBy === "highest") sorted.sort((a, b) => b.rating - a.rating);
     else if (sortBy === "lowest") sorted.sort((a, b) => a.rating - b.rating);
     else sorted.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
     return sorted;
-  }, [reviews, query, sortBy, getGameById]);
+  }, [reviews, query, sortBy, getGameById, getReviewLikeCount]);
 
   const handlePublish = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (rating < 1) {
+      setError("Elegí una calificación del 1 al 10 antes de publicar.");
+      return;
+    }
     if (!body.trim()) return;
     setSaving(true);
     setError("");
@@ -61,15 +70,16 @@ export default function ResenasPage() {
       setError(res.error);
       return;
     }
+    setRating(0);
     setTitle("");
     setBody("");
     setModalOpen(false);
   };
 
   return (
-    <div className="max-w-[1120px] mx-auto px-6 pt-12">
+    <div className="max-w-[1120px] mx-auto px-4 sm:px-6 pt-6 sm:pt-12">
       {/* Encabezado */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8 border-b border-white/[0.06]">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 sm:pb-8 border-b border-white/[0.06]">
         <div>
           <p className="text-[11px] uppercase tracking-[0.2em] text-[#7a7a80]">
             Comunidad · Escala 1 al 10 ★
@@ -116,10 +126,11 @@ export default function ResenasPage() {
 
         <select
           value={sortBy}
-          onChange={(e) => setSortBy(e.target.value as "recent" | "highest" | "lowest")}
+          onChange={(e) => setSortBy(e.target.value as "recent" | "liked" | "highest" | "lowest")}
           className="bg-[#1a1a1a] border border-white/[0.08] rounded-md px-3.5 py-2.5 text-xs text-[#e4e4e7] focus:outline-none cursor-pointer"
         >
           <option value="recent" className="bg-[#181818]">Más recientes</option>
+          <option value="liked" className="bg-[#181818]">Más likeadas ♥</option>
           <option value="highest" className="bg-[#181818]">Mayor calificación ★</option>
           <option value="lowest" className="bg-[#181818]">Menor calificación ★</option>
         </select>
@@ -142,9 +153,9 @@ export default function ResenasPage() {
                 {game && (
                   <Link
                     href={`/juego/${game.slug}`}
-                    className="group flex items-center gap-4 p-4 border-b border-white/[0.06] bg-[#151515]"
+                    className="group flex items-center gap-3 sm:gap-4 p-3.5 sm:p-4 border-b border-white/[0.06] bg-[#151515]"
                   >
-                    <div className="w-24 aspect-video rounded overflow-hidden bg-[#121212] shrink-0">
+                    <div className="w-20 sm:w-24 aspect-video rounded overflow-hidden bg-[#121212] shrink-0">
                       <GameImage
                         src={game.image}
                         alt={game.title}
@@ -202,20 +213,40 @@ export default function ResenasPage() {
                   <span>{new Date(rev.createdAt).toLocaleDateString("es-AR")}</span>
                 </div>
 
-                {isMine && (
+                <div className="flex items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => toggleFeaturedReview(rev.id)}
-                    className={`inline-flex items-center gap-1 text-[11px] px-2 py-1 rounded transition-colors cursor-pointer ${
-                      isPinned
-                        ? "text-[#f5c518] bg-[#f5c518]/10"
-                        : "text-[#8e8e93] hover:text-white"
+                    onClick={() => toggleReviewLike(rev.id)}
+                    title={hasLikedReview(rev.id) ? "Quitar like" : "Dar like"}
+                    className={`inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full border transition-colors cursor-pointer ${
+                      hasLikedReview(rev.id)
+                        ? "border-rose-400/40 bg-rose-500/15 text-rose-300"
+                        : "border-white/10 text-[#8e8e93] hover:text-white hover:border-white/25"
                     }`}
                   >
-                    <Pin className="w-3 h-3" />
-                    {isPinned ? "Fijada en perfil" : "Fijar en perfil"}
+                    <Heart
+                      className={`w-3 h-3 ${
+                        hasLikedReview(rev.id) ? "fill-rose-400 text-rose-400" : ""
+                      }`}
+                    />
+                    <span className="tabular-nums">{getReviewLikeCount(rev.id)}</span>
                   </button>
-                )}
+
+                  {isMine && (
+                    <button
+                      type="button"
+                      onClick={() => toggleFeaturedReview(rev.id)}
+                      className={`inline-flex items-center gap-1 text-[11px] px-2 py-1 rounded transition-colors cursor-pointer ${
+                        isPinned
+                          ? "text-[#f5c518] bg-[#f5c518]/10"
+                          : "text-[#8e8e93] hover:text-white"
+                      }`}
+                    >
+                      <Pin className="w-3 h-3" />
+                      {isPinned ? "Fijada en perfil" : "Fijar en perfil"}
+                    </button>
+                  )}
+                </div>
               </div>
             </article>
           );
@@ -294,7 +325,7 @@ export default function ResenasPage() {
                 </button>
                 <button
                   type="submit"
-                  disabled={saving || !body.trim()}
+                  disabled={saving || rating < 1 || !body.trim()}
                   className="px-5 py-2 rounded-md bg-white text-[#121212] text-xs font-medium hover:bg-neutral-200 disabled:opacity-40 cursor-pointer"
                 >
                   {saving ? "Publicando..." : "Publicar reseña"}

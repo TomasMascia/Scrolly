@@ -56,10 +56,19 @@ export interface UserGroup {
   gameIds: number[];
 }
 
+export interface MiniProfile {
+  id: string;
+  username: string;
+  displayName: string;
+  avatarUrl: string | null;
+}
+
 export interface PublicProfileBundle {
   profile: Profile;
   groups: UserGroup[];
   reviews: Review[];
+  followersCount: number;
+  followingCount: number;
 }
 
 export interface ToastNotice {

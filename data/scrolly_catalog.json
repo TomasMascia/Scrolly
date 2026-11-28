@@ -105,7 +105,8 @@
     "price": 69.99,
     "image": "https://images8.alphacoders.com/124/1246104.png",
     "trailer": "https://www.youtube.com/watch?v=WxjeV19pfl8",
-    "isHero": true
+    "isHero": true,
+    "description": "En una civilización devastada por la infección del Cordyceps, Joel es contratado para escoltar a la joven Ellie a través de unos Estados Unidos en ruinas. Lo que empieza como un simple encargo se transforma en un viaje brutal, emotivo e inolvidable sobre supervivencia y vínculo humano."
   },
   {
     "id": 8,
@@ -117,7 +118,8 @@
     ],
     "price": 49.99,
     "image": "https://i.redd.it/kwoftgqaoora1.png",
-    "trailer": "https://www.youtube.com/watch?v=qPNiIeKMHyg"
+    "trailer": "https://www.youtube.com/watch?v=qPNiIeKMHyg",
+    "description": "Cinco años después de instalarse en Jackson, un acontecimiento violento empuja a Ellie a emprender una travesía implacable por una Seattle devorada por la naturaleza y la guerra entre facciones. Una obra cruda y visceral que explora el ciclo de la venganza desde múltiples perspectivas."
   },
   {
     "id": 9,
@@ -129,7 +131,8 @@
     ],
     "price": 29.99,
     "image": "https://wallpapers.com/images/featured/gta-5-qpjtjdxwbwrk4gyj.jpg",
-    "trailer": "https://www.youtube.com/watch?v=QkkoHAzjnUs"
+    "trailer": "https://www.youtube.com/watch?v=QkkoHAzjnUs",
+    "description": "Viví tres vidas criminales entrelazadas —Michael, Franklin y Trevor— mientras planean golpes ambiciosos bajo el sol de Los Santos y el condado de Blaine. Un mundo abierto gigantesco lleno de sátira, libertad total y acción cinematográfica."
   },
   {
     "id": 10,
@@ -141,7 +144,8 @@
     ],
     "price": 39.99,
     "image": "https://forums.cdprojektred.com/index.php?attachments/witcher_3_next_gen-1920x1080-rgb-en-png.11244274/",
-    "trailer": "https://www.youtube.com/watch?v=c0i88t0Kacs"
+    "trailer": "https://www.youtube.com/watch?v=c0i88t0Kacs",
+    "description": "Encarná al brujo cazamonstruos Geralt de Rivia en busca de Ciri a través de reinos desgarrados por la guerra, pantanos malditos e islas nórdicas. Cada contrato y decisión secundaria está escrita con profundidad moral y consecuencias duraderas."
   },
   {
     "id": 11,
@@ -155,7 +159,8 @@
     "price": 59.99,
     "image": "https://wallpapers.com/images/featured/red-dead-redemption-2-4k-h93m94yxqtqno6jx.jpg",
     "trailer": "https://www.youtube.com/watch?v=eaW0tYpxyp0",
-    "isHero": true
+    "isHero": true,
+    "description": "Estados Unidos, 1899: la era de los forajidos llega a su fin y la banda de Van der Linde huye de la ley por montañas nevadas, praderas y pantanos. Como Arthur Morgan, deberás elegir entre tus ideales y la lealtad a la banda que te crió en uno de los mundos más vivos jamás creados."
   },
   {
     "id": 12,
@@ -169,7 +174,8 @@
     "price": 59.99,
     "image": "https://images4.alphacoders.com/115/1151249.jpg",
     "trailer": "https://www.youtube.com/watch?v=E3Huy2cdIH0",
-    "isHero": true
+    "isHero": true,
+    "description": "Levantate, Sinluz, y recorré las vastas Tierras Intermedias diseñadas por Hidetaka Miyazaki y George R. R. Martin para reclamar el Círculo de Elden. Exploración libre sin marcadores, mazmorras colosales y jefes inolvidables definen este Action RPG monumental."
   },
   {
     "id": 13,
@@ -181,7 +187,8 @@
     ],
     "price": 49.99,
     "image": "https://images2.alphacoders.com/137/1370582.jpeg",
-    "trailer": "https://www.youtube.com/watch?v=K0u_kAWLJOA"
+    "trailer": "https://www.youtube.com/watch?v=K0u_kAWLJOA",
+    "description": "Dejando atrás su venganza contra los dioses del Olimpo, Kratos vive en las tierras hostiles de la mitología nórdica junto a su hijo Atreus. Juntos emprenden una travesía íntima y épica para esparcir las cenizas de su madre desde la cima más alta de los reinos."
   },
   {
     "id": 14,
@@ -195,7 +202,8 @@
     "price": 59.99,
     "image": "https://i.blogs.es/29a8b9/cp77-kv-en-1-/1366_2000.jpeg",
     "trailer": "https://www.youtube.com/watch?v=8X2kIfS6fb8",
-    "isHero": true
+    "isHero": true,
+    "description": "Sumergite en Night City, una megalópolis obsesionada con el poder, el glamour y las modificaciones cibernéticas. Como el mercenario V, buscás un implante único que guarda la clave de la inmortalidad mientras forjás tu destino entre bandas y megacorporaciones."
   },
   {
     "id": 15,
@@ -208,7 +216,8 @@
     ],
     "price": 14.99,
     "image": "https://gaming-cdn.com/images/products/2198/orig/hollow-knight-pc-mac-steam-cover.jpg?v=1755854893",
-    "trailer": "https://www.youtube.com/watch?v=UAO2urG23S4"
+    "trailer": "https://www.youtube.com/watch?v=UAO2urG23S4",
+    "description": "Descendé a las profundidades del reino subterráneo y melancólico de Hallownest, un laberinto interconectado dibujado a mano lleno de insectos corruptos, secretos ocultos y jefes exigentes. Un metroidvania de precisión milimétrica y atmósfera sobrecogedora."
   },
   {
     "id": 16,
@@ -221,7 +230,8 @@
     ],
     "price": 59.99,
     "image": "https://www.psu.com/wp/wp-content/uploads/2023/08/Baldurs-Gate-3-PS5-Wallpapers-01.jpg",
-    "trailer": "https://www.youtube.com/watch?v=1T22wNlUiNh"
+    "trailer": "https://www.youtube.com/watch?v=1T22wNlUiNh",
+    "description": "Reuní a tu grupo y regresá a los Reinos Olvidados en una épica historia de amistad, traición y poder parasitario basada en Dungeons & Dragons. Su combate táctico por turnos y libertad narrativa permiten resolver cada situación de decenas de formas distintas."
   },
   {
     "id": 17,
@@ -234,7 +244,8 @@
     ],
     "price": 59.99,
     "image": "https://cdn-hogwartslegacy.warnerbrosgames.com/community/slide-07.jpg",
-    "trailer": "https://www.youtube.com/watch?v=1O6QstnCpnc"
+    "trailer": "https://www.youtube.com/watch?v=1O6QstnCpnc",
+    "description": "Viví tu propia aventura como estudiante del Colegio Hogwarts de Magia y Hechicería a finales del siglo XIX. Aprendé hechizos, prepará pociones, domá criaturas fantásticas y explorá libremente el castillo, Hogsmeade y las Tierras Altas escocesas."
   },
   {
     "id": 18,
@@ -246,7 +257,8 @@
     ],
     "price": 59.99,
     "image": "https://images.alphacoders.com/130/1308576.jpeg",
-    "trailer": "https://www.youtube.com/watch?v=j5Ic2z3HDeM"
+    "trailer": "https://www.youtube.com/watch?v=j5Ic2z3HDeM",
+    "description": "Seis años después de la catástrofe de Raccoon City, el agente Leon S. Kennedy es enviado a un remoto pueblo europeo para rescatar a la hija del presidente. Reimaginado con gráficos modernos y combate tenso, eleva el clásico survival horror a un nuevo estándar."
   },
   {
     "id": 19,
@@ -259,7 +271,8 @@
     ],
     "price": 59.99,
     "image": "https://wallpaperaccess.com/full/665366.jpg",
-    "trailer": "https://www.youtube.com/watch?v=mrnSmnB_eNE"
+    "trailer": "https://www.youtube.com/watch?v=mrnSmnB_eNE",
+    "description": "Balanceate por una vibrante Nueva York de Marvel encarnando a un Peter Parker experimentado que intenta equilibrar su vida personal mientras protege a millones de ciudadanos. Combate acrobático fluido, gadgets creativos y una historia cargada de emoción."
   },
   {
     "id": 20,
@@ -272,7 +285,8 @@
     ],
     "price": 59.99,
     "image": "https://gaming-cdn.com/images/products/2060/orig-fallback-v1/dark-souls-3-deluxe-edition-deluxe-edition-pc-game-steam-cover.jpg?v=1703156659",
-    "trailer": "https://www.youtube.com/watch?v=_zDZYrP8g60"
+    "trailer": "https://www.youtube.com/watch?v=_zDZYrP8g60",
+    "description": "Mientras las llamas se apagan y el mundo cae en ruinas, recorré el reino interconectado de Lothric para devolver a los Señores de la Ceniza a sus tronos. Combates intensos, arquitectura gótica imponente y algunos de los mejores jefes de FromSoftware."
   },
   {
     "id": 21,
@@ -284,7 +298,8 @@
     ],
     "price": 59.99,
     "image": "https://wallpapercg.com/download/sekiro-shadows-die-twice-4k-wallpaper--19904.jpg",
-    "trailer": "https://www.youtube.com/watch?v=rXMX4YJwfL4"
+    "trailer": "https://www.youtube.com/watch?v=rXMX4YJwfL4",
+    "description": "En el sangriento Japón del período Sengoku, encarnás al lobo de un solo brazo encargado de rescatar a su joven señor. Un juego de acción y sigilo con combates de katana basados en desvíos rítmicos, postura y precisión pura."
   },
   {
     "id": 22,
@@ -297,7 +312,8 @@
     ],
     "price": 59.99,
     "image": "https://wallpaperaccess.com/full/7485384.jpg",
-    "trailer": "https://www.youtube.com/watch?v=FYH9n37B7Yw"
+    "trailer": "https://www.youtube.com/watch?v=FYH9n37B7Yw",
+    "description": "Liderá expediciones automovilísticas por los paisajes vibrantes y cambiantes de México, desde desiertos y selvas hasta volcanes y ciudades coloniales. Cientos de autos detallados, clima dinámico y carreras sin límites en mundo abierto."
   },
   {
     "id": 23,
@@ -309,7 +325,8 @@
     ],
     "price": 39.99,
     "image": "https://images.ctfassets.net/w5r1fvmogo3f/1QF5Wv4EmSd0oDQAu7q02f/d21f31762ea3f4a44b12759e8c750ea3/925fda13f30c49e0ae780d8e8430062b.jpg?fm=webp&q=90&fit=scale&w=1920",
-    "trailer": "https://www.youtube.com/watch?v=FkklG9MA0vM"
+    "trailer": "https://www.youtube.com/watch?v=FkklG9MA0vM",
+    "description": "Los ejércitos del infierno invadieron la Tierra y el DOOM Slayer regresa más rápido y letal que nunca. Combiná escopeta con gancho, motosierra, lanzallamas y movilidad aérea en un baile frenético de combate FPS puro."
   },
   {
     "id": 24,
@@ -322,7 +339,8 @@
     ],
     "price": 59.99,
     "image": "https://wallpapercave.com/wp/wp14014194.jpg",
-    "trailer": "https://www.youtube.com/watch?v=A5g2eGqW16Y"
+    "trailer": "https://www.youtube.com/watch?v=A5g2eGqW16Y",
+    "description": "A finales del siglo XIII, el samurái Jin Sakai es uno de los últimos sobrevivientes frente a la invasión mongola de la isla de Tsushima. Para liberar a su pueblo deberá decidir entre el código de honor tradicional o las tácticas sigilosas del Fantasma."
   },
   {
     "id": 25,
@@ -335,7 +353,8 @@
     ],
     "price": 49.99,
     "image": "https://www.10wallpaper.com/wallpaper/2560x1600/1512/Horizon_Zero_Dawn-PC_Game_HD_Wallpaper_2560x1600.jpg",
-    "trailer": "https://www.youtube.com/watch?v=u4-FCsiF5x4"
+    "trailer": "https://www.youtube.com/watch?v=u4-FCsiF5x4",
+    "description": "En un futuro lejano donde colosales máquinas animales dominan la Tierra, la cazadora paria Aloy emprende un viaje para descubrir su origen y los secretos del mundo antiguo. Combate táctico con arco y trampas en paisajes postapocalípticos deslumbrantes."
   },
   {
     "id": 26,
@@ -348,7 +367,8 @@
     ],
     "price": 19.99,
     "image": "https://images6.alphacoders.com/860/860735.jpg",
-    "trailer": "https://www.youtube.com/watch?v=NN-9SQXoi50"
+    "trailer": "https://www.youtube.com/watch?v=NN-9SQXoi50",
+    "description": "Inspirado en los dibujos animados de la década de 1930 con animación tradicional cuadro a cuadro y música jazz en vivo. Enfrentá una galería implacable de jefes creativos en este desafiante run and gun solo o en cooperativo local."
   },
   {
     "id": 27,
@@ -361,7 +381,8 @@
     ],
     "price": 24.99,
     "image": "https://wallpapercave.com/wp/wp3589145.jpg",
-    "trailer": "https://www.youtube.com/watch?v=RvGaSPtcTxc"
+    "trailer": "https://www.youtube.com/watch?v=RvGaSPtcTxc",
+    "description": "Explorá una isla cambiante en constante mutación donde cada muerte te obliga a empezar de nuevo conservando mejoras permanentes. Combate 2D ágil, cientos de armas y sinergias hacen de cada intento un desafío adictivo."
   },
   {
     "id": 28,
@@ -374,7 +395,8 @@
     ],
     "price": 24.99,
     "image": "https://wallpapercat.com/w/full/5/4/d/85282-2560x1440-desktop-hd-hades-game-wallpaper-image.jpg",
-    "trailer": "https://www.youtube.com/watch?v=mD8x5xLHRho"
+    "trailer": "https://www.youtube.com/watch?v=mD8x5xLHRho",
+    "description": "Desafiá al dios de los muertos como Zagreo, príncipe del Inframundo, abriéndote paso fuera del Hades con bendiciones de los dioses del Olimpo. Combate veloz, arte sobresaliente y una narrativa que evoluciona con cada intento."
   },
   {
     "id": 29,
@@ -386,7 +408,8 @@
     ],
     "price": 19.99,
     "image": "https://images7.alphacoders.com/901/901149.png",
-    "trailer": "https://www.youtube.com/watch?v=70d9irlL-44"
+    "trailer": "https://www.youtube.com/watch?v=70d9irlL-44",
+    "description": "Ayudá a Madeline a escalar la cima de la montaña Celeste superando cientos de pantallas diseñadas a mano con saltos, escalada y dashes precisos. Un plataformas brillante que combina exigencia justa con una historia entrañable sobre superación personal."
   },
   {
     "id": 30,
@@ -399,7 +422,8 @@
     ],
     "price": 9.99,
     "image": "https://wallpapercave.com/wp/xu79pcx.png",
-    "trailer": "https://www.youtube.com/watch?v=tax4gWStPms"
+    "trailer": "https://www.youtube.com/watch?v=tax4gWStPms",
+    "description": "Despertá siglos después en las instalaciones deterioradas de Aperture Science para resolver acertijos brillantes con portales, geles y rayos de luz. Acompañado por el humor mordaz de GLaDOS y Wheatley, incluye además una campaña cooperativa memorable."
   },
   {
     "id": 31,
@@ -412,7 +436,8 @@
     ],
     "price": 59.99,
     "image": "https://static.wikia.nocookie.net/steam/images/e/e9/Alyx.jpg/revision/latest?cb=20200311140131",
-    "trailer": "https://www.youtube.com/watch?v=O2W0N3uKXmo"
+    "trailer": "https://www.youtube.com/watch?v=O2W0N3uKXmo",
+    "description": "Ambientado entre los sucesos de Half-Life y Half-Life 2, ponete en la piel de Alyx Vance liderando la resistencia contra la ocupación Combine en Ciudad 17. Diseñado desde cero para realidad virtual con interacción física y ambientación sin precedentes."
   },
   {
     "id": 32,
@@ -425,7 +450,8 @@
     ],
     "price": 0,
     "image": "https://images.wallpapersden.com/image/download/apex-legends-4k-gaming-poster_bWlmbG6UmZqaraWkpJRobWllrWdma2U.jpg",
-    "trailer": "https://www.youtube.com/watch?v=oQtHENM_GZU"
+    "trailer": "https://www.youtube.com/watch?v=oQtHENM_GZU",
+    "description": "Escuadrones de tres Leyendas con habilidades tácticas únicas compiten en partidas vertiginosas de Battle Royale y modos por equipos. Movimiento fluido, sistema inteligente de señales y tiroteos precisos en el universo de Titanfall."
   },
   {
     "id": 33,
@@ -438,7 +464,8 @@
     ],
     "price": 0,
     "image": "https://images8.alphacoders.com/132/1329760.jpeg",
-    "trailer": "https://www.youtube.com/watch?v=nSE38xjMLqE"
+    "trailer": "https://www.youtube.com/watch?v=nSE38xjMLqE",
+    "description": "La evolución técnica del shooter táctico competitivo 5 contra 5 más influyente de la historia. Humos volumétricos reactivos, mapas rediseñados y precisión pura en rondas de ataque y defensa donde cada bala decide el resultado."
   },
   {
     "id": 34,
@@ -451,7 +478,8 @@
     ],
     "price": 0,
     "image": "https://m.media-amazon.com/images/I/81HS4reQ7jL.png",
-    "trailer": "https://www.youtube.com/watch?v=-cSFPIwMEq4"
+    "trailer": "https://www.youtube.com/watch?v=-cSFPIwMEq4",
+    "description": "Dos equipos de cinco jugadores defienden su Ancestro eligiendo entre más de cien héroes gratuitos con sinergias infinitas. Profundidad estratégica inagotable, control de mapa y partidas competitivas donde ninguna es igual a la anterior."
   },
   {
     "id": 35,
@@ -464,7 +492,8 @@
     ],
     "price": 9.99,
     "image": "https://cubiccreativity.wordpress.com/wp-content/uploads/2021/09/fallout-new-vegas-header.jpg",
-    "trailer": "https://www.youtube.com/watch?v=v7xME08850k"
+    "trailer": "https://www.youtube.com/watch?v=v7xME08850k",
+    "description": "Tras sobrevivir a una emboscada en el desierto de Mojave, recorré la brillante y despiadada New Vegas eligiendo con qué facción aliarte o a quién traicionar. Un RPG legendario de Obsidian celebre por sus diálogos, libertad de rol y múltiples finales."
   },
   {
     "id": 36,
@@ -477,7 +506,8 @@
     ],
     "price": 9.99,
     "image": "https://wallpapers.com/images/featured/terraria-9jnp0hmkf1tqc0l2.jpg",
-    "trailer": "https://www.youtube.com/watch?v=w7uOhFTrrq0"
+    "trailer": "https://www.youtube.com/watch?v=w7uOhFTrrq0",
+    "description": "Cavá, luchá, explorá y construí en un inmenso mundo 2D generado proceduralmente lleno de biomas, mazmorras y jefes épicos. Lo que comienza con una simple espada de cobre escala hasta batallas mágicas y construcciones monumentales."
   },
   {
     "id": 37,
@@ -490,7 +520,8 @@
     ],
     "price": 14.99,
     "image": "https://wallpapercave.com/wp/wp15040099.webp",
-    "trailer": "https://www.youtube.com/watch?v=ot7uXNQskdU"
+    "trailer": "https://www.youtube.com/watch?v=ot7uXNQskdU",
+    "description": "Heredaste la vieja granja de tu abuelo en Pueblo Pelícano: cultivá la tierra, criá animales, explorá minas misteriosas y forjá amistades con los vecinos. Un simulador relajante, cálido y repleto de secretos para jugar solo o en cooperativo."
   },
   {
     "id": 38,
@@ -503,7 +534,8 @@
     ],
     "price": 29.99,
     "image": "https://images2.alphacoders.com/881/881826.png",
-    "trailer": "https://www.youtube.com/watch?v=Ro6r15wzp2o"
+    "trailer": "https://www.youtube.com/watch?v=Ro6r15wzp2o",
+    "description": "Rastreá y cazá monstruos imponentes en ecosistemas vivos donde las criaturas interactúan entre sí y con el terreno. Dominá catorce tipos de armas únicas y fabricá equipo cada vez más poderoso en solitario o en escuadras de cuatro cazadores."
   },
   {
     "id": 39,
@@ -515,7 +547,8 @@
     ],
     "price": 29.99,
     "image": "https://wallpapers.com/images/featured/devil-may-cry-5-w422eq37u74ho9tm.jpg",
-    "trailer": "https://www.youtube.com/watch?v=K9L46rznV9s"
+    "trailer": "https://www.youtube.com/watch?v=K9L46rznV9s",
+    "description": "Un árbol demoníaco colosal emerge en Red Grave City y tres cazadores —Nero, Dante y el misterioso V— se lanzan a detener la invasión. Acción hack and slash frenética centrada en combos aéreos deslumbrantes y puro estilo."
   },
   {
     "id": 40,
@@ -528,7 +561,8 @@
     ],
     "price": 29.99,
     "image": "https://gameluster.com/wp-content/uploads/2020/08/Screenshotter-YouTube-SubnauticaSubnauticaBelowZeroNintendoSwitchAnnounce-0%E2%80%9936%E2%80%9D.jpg",
-    "trailer": "https://www.youtube.com/watch?v=Rz2SNm8VguE"
+    "trailer": "https://www.youtube.com/watch?v=Rz2SNm8VguE",
+    "description": "Tras estrellarte en un planeta oceánico alienígena, explorá arrecifes luminosos, fosas abisales y cuevas volcánicas mientras buscás recursos para sobrevivir. Construí bases submarinas y sumergite en un misterio fascinante bajo las olas."
   },
   {
     "id": 41,
@@ -541,7 +575,8 @@
     ],
     "price": 39.99,
     "image": "https://images5.alphacoders.com/902/902091.jpg",
-    "trailer": "https://www.youtube.com/watch?v=r5JIBaasuE8"
+    "trailer": "https://www.youtube.com/watch?v=r5JIBaasuE8",
+    "description": "Levá anclas junto a tu tripulación para buscar tesoros, combatir barcos esqueletos y cruzar rutas con otros piratas reales en un mar compartido. Cada travesía se convierte en una aventura emergente impredecible."
   },
   {
     "id": 42,
@@ -554,7 +589,8 @@
     ],
     "price": 59.99,
     "image": "https://images.alphacoders.com/725/thumb-1920-725605.png",
-    "trailer": "https://www.youtube.com/watch?v=nL344r2VeDI"
+    "trailer": "https://www.youtube.com/watch?v=nL344r2VeDI",
+    "description": "Explorá un universo infinito generado proceduralmente con millones de planetas por descubrir, fauna única, comercio intergaláctico y bases construibles. Pasá sin pantallas de carga de la superficie planetaria al espacio profundo."
   },
   {
     "id": 43,
@@ -567,7 +603,8 @@
     ],
     "price": 9.99,
     "image": "https://cdn.wallpapersafari.com/6/79/6KwDET.png",
-    "trailer": "https://www.youtube.com/watch?v=9XIle_crstE"
+    "trailer": "https://www.youtube.com/watch?v=9XIle_crstE",
+    "description": "Atravesá el sur de Estados Unidos junto a cuatro sobrevivientes frente a oleadas implacables de infectados especiales. Un pilar eterno del cooperativo donde la coordinación y el ritmo dinámico mantienen la adrenalina siempre al máximo."
   },
   {
     "id": 44,
@@ -580,7 +617,8 @@
     ],
     "price": 49.99,
     "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTLcH4lqeN5zg2bhVMpg2j9axU-z_hLY90ORaoogjNb2RXT6Fy0PFCaqrY&s=10",
-    "trailer": "https://www.youtube.com/watch?v=q6t_n01r8c4"
+    "trailer": "https://www.youtube.com/watch?v=q6t_n01r8c4",
+    "description": "Una serie de asesinatos rituales en Bright Falls conecta a la agente del FBI Saga Anderson con el escritor Alan Wake, atrapado hace trece años en una dimensión de pesadilla. Un survival horror psicológico cinematográfico que mezcla realidad y ficción."
   },
   {
     "id": 45,
@@ -593,7 +631,8 @@
     ],
     "price": 39.99,
     "image": "https://images5.alphacoders.com/133/thumb-1920-1337070.jpeg",
-    "trailer": "https://www.youtube.com/watch?v=l_pwnT_R3Qc"
+    "trailer": "https://www.youtube.com/watch?v=l_pwnT_R3Qc",
+    "description": "Alistate en las fuerzas de élite de la Súper Tierra y desplegate con hasta tres amigos en planetas hostiles plagados de insectos gigantes y autómatas. Combate cooperativo caótico con ataques orbitales, fuego amigo y campañas galácticas compartidas."
   },
   {
     "id": 46,
@@ -606,7 +645,8 @@
     ],
     "price": 59.99,
     "image": "https://www.rpgfan.com/wp-content/uploads/2024/06/Black-Myth-Wukong-Artwork-001.webp",
-    "trailer": "https://www.youtube.com/watch?v=igP2qD5v52M"
+    "trailer": "https://www.youtube.com/watch?v=igP2qD5v52M",
+    "description": "Inspirado en la novela clásica china Viaje al Oeste, encarná al Predestinado enfrentando decenas de jefes mitológicos en escenarios deslumbrantes. Combate ágil con bastón mágico, transformaciones y dirección artística de primer nivel."
   },
   {
     "id": 47,
@@ -619,7 +659,8 @@
     ],
     "price": 29.99,
     "image": "https://i.ytimg.com/vi/AFqPJ_x1KjE/maxresdefault.jpg",
-    "trailer": "https://www.youtube.com/watch?v=jWbXm_L_oI8"
+    "trailer": "https://www.youtube.com/watch?v=jWbXm_L_oI8",
+    "description": "Explorá islas vastas capturando criaturas llamadas Pals que te acompañan en combate, construyen bases, cultivan y operan fábricas. Una mezcla adictiva de supervivencia, crafteo y aventura en mundo abierto solo o en servidores."
   },
   {
     "id": 48,
@@ -632,7 +673,8 @@
     ],
     "price": 59.99,
     "image": "https://images.wallpapersden.com/image/download/lies-of-p-gaming-poster_bmVsa2eUmZqaraWkpJRnamtlrWZpaWU.jpg",
-    "trailer": "https://www.youtube.com/watch?v=473V35Y7H9g"
+    "trailer": "https://www.youtube.com/watch?v=473V35Y7H9g",
+    "description": "Inspirado en el relato oscuro de Pinocho en la ciudad Belle Époque de Krat, arrasada por marionetas enloquecidas. Un Action RPG estilo Souls con ensamblaje de armas, brazos mecánicos y decisiones basadas en decir la verdad o mentir."
   },
   {
     "id": 49,
@@ -645,7 +687,8 @@
     ],
     "price": 59.99,
     "image": "https://wallpaperaccess.com/full/10483069.jpg",
-    "trailer": "https://www.youtube.com/watch?v=BLH3yqGqEaY"
+    "trailer": "https://www.youtube.com/watch?v=BLH3yqGqEaY",
+    "description": "Piloteá mechas completamente personalizables en combates tridimensionales ultrarrápidos sobre el planeta fronterizo Rubicon 3. Ajustá cada pieza de tu Armored Core para superar misiones intensas y jefes colosales firmados por FromSoftware."
   },
   {
     "id": 50,
@@ -658,7 +701,8 @@
     ],
     "price": 69.99,
     "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSGy08RN_6l4lS-OYIVEEIzJFAuSgo2Uhv-AujvBVeOHp5DJmJTAH9YqDM&s=10",
-    "trailer": "https://www.youtube.com/watch?v=pYqyVpCV-3c"
+    "trailer": "https://www.youtube.com/watch?v=pYqyVpCV-3c",
+    "description": "En el año 2330, unite a Constelación para explorar sistemas estelares, diseñar tus propias naves espaciales y descubrir el mayor misterio de la humanidad. El ambicioso RPG espacial de Bethesda con cientos de planetas y facciones."
   },
   {
     "id": 51,
@@ -671,7 +715,8 @@
     ],
     "price": 39.99,
     "image": "https://images.squarespace-cdn.com/content/v1/5c95f8d416b640656eb7765a/1573798478768-3NU7QFYW5ELTLAC64QVH/1080p+Artwork.png?format=2500w",
-    "trailer": "https://www.youtube.com/watch?v=LGcECozNXEw"
+    "trailer": "https://www.youtube.com/watch?v=LGcECozNXEw",
+    "description": "Despertás sin nada en una isla hostil donde el hambre, la radiación y sobre todo los demás jugadores son una amenaza constante. Recolectá recursos, levantá fortalezas, formá alianzas y sobreviví en un mundo persistente sin reglas."
   },
   {
     "id": 52,
@@ -684,7 +729,8 @@
     ],
     "price": 19.99,
     "image": "https://images5.alphacoders.com/889/889405.jpg",
-    "trailer": "https://www.youtube.com/watch?v=4qTtVMM3uqQ"
+    "trailer": "https://www.youtube.com/watch?v=4qTtVMM3uqQ",
+    "description": "Único sobreviviente de un accidente aéreo en una península boscosa, debés talar, construir refugios y buscar a tu hijo desaparecido. Debajo del bosque se esconde una tribu de mutantes caníbales y una red de cuevas aterradoras."
   },
   {
     "id": 53,
@@ -697,7 +743,8 @@
     ],
     "price": 29.99,
     "image": "https://media.vandal.net/m/2-2023/202322815345271_1.jpg",
-    "trailer": "https://www.youtube.com/watch?v=Vea_Z_qXg44"
+    "trailer": "https://www.youtube.com/watch?v=Vea_Z_qXg44",
+    "description": "Enviado a una isla remota para encontrar a un multimillonario desaparecido, construí defensas dinámicas a lo largo de estaciones cambiantes junto a compañeros controlados por IA o amigos en cooperativo."
   },
   {
     "id": 54,
@@ -710,7 +757,8 @@
     ],
     "price": 9.99,
     "image": "https://steamcdn-a.akamaihd.net/steam/apps/1966720/header.jpg",
-    "trailer": "https://www.youtube.com/watch?v=wXWz9JzFp80"
+    "trailer": "https://www.youtube.com/watch?v=wXWz9JzFp80",
+    "description": "Trabajá como recolector contratado por La Compañía explorando lunas industriales abandonadas para cumplir cuotas de chatarra. Terror cooperativo hilarante con chat de proximidad donde cualquier ruido en la oscuridad puede ser el último."
   },
   {
     "id": 55,
@@ -723,7 +771,8 @@
     ],
     "price": 13.99,
     "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRrRngXxoNsX4PsJPD5B0OuCecKV1Lmk0o91caQDgiBVD7ifhTAf-w8DEdx&s=10",
-    "trailer": "https://www.youtube.com/watch?v=sQuhAft8sCg"
+    "trailer": "https://www.youtube.com/watch?v=sQuhAft8sCg",
+    "description": "Investigación paranormal cooperativa para hasta cuatro jugadores recorriendo casas, escuelas y hospitales embrujados. Usá lectores EMF, cámaras y cajas espirituales para identificar al fantasma antes de que comience la cacería."
   },
   {
     "id": 56,
@@ -736,7 +785,8 @@
     ],
     "price": 19.99,
     "image": "https://wallpapers.com/images/hd/project-zomboid-survivor-defense-ovf8c3rg4oz1p51x.jpg",
-    "trailer": "https://www.youtube.com/watch?v=nPv1_l9kXis"
+    "trailer": "https://www.youtube.com/watch?v=nPv1_l9kXis",
+    "description": "El simulador definitivo de supervivencia zombi en perspectiva isométrica donde cada herida, emoción, corte de luz o ruido importa. Construí refugios, cultivá, aprendé oficios y comprobá cuánto tiempo podés resistir en el condado de Knox."
   },
   {
     "id": 57,
@@ -749,7 +799,8 @@
     ],
     "price": 29.99,
     "image": "https://images.steamusercontent.com/ugc/5090788033229140426/840DFFE8246D5E50105CE7B48381683BA94D08A0/?imw=5000&imh=5000&ima=fit&impolicy=Letterbox&imcolor=%23000000&letterbox=false",
-    "trailer": "https://www.youtube.com/watch?v=2r1oW9m6jL8"
+    "trailer": "https://www.youtube.com/watch?v=2r1oW9m6jL8",
+    "description": "Cuatro enanos espaciales cooperan excavando cuevas alienígenas 100% destructibles llenas de minerales valiosos y enjambres de insectos. Cuatro clases complementarias, humor contagioso y una de las mejores comunidades cooperativas."
   },
   {
     "id": 58,
@@ -762,7 +813,8 @@
     ],
     "price": 9.99,
     "image": "https://assetsio.gnwcdn.com/arcue.jpg?width=2048&height=2048&fit=bounds&quality=85&format=jpg&auto=webp",
-    "trailer": "https://www.youtube.com/watch?v=Gb-_DKC6r4o"
+    "trailer": "https://www.youtube.com/watch?v=Gb-_DKC6r4o",
+    "description": "Ponete la máscara y ejecutá atracos elaborados a bancos, bóvedas y convoyes en Washington D.C. con hasta cuatro jugadores. Planificá cada golpe en sigilo quirúrgico o desatá tiroteos intensos con árboles de habilidades profundos."
   },
   {
     "id": 59,
@@ -775,7 +827,8 @@
     ],
     "price": 59.99,
     "image": "https://i0.wp.com/gamingrespawn.com/wp-content/uploads/2023/06/street-fighter-6-3274820019.jpg?fit=1920%2C1080&ssl=1",
-    "trailer": "https://www.youtube.com/watch?v=1INU3FL79-w"
+    "trailer": "https://www.youtube.com/watch?v=1INU3FL79-w",
+    "description": "La nueva generación de lucha 2D de Capcom con el versátil sistema Drive, controles clásicos o modernos y modo World Tour para crear tu propio luchador. Netcode impecable, gran estilo urbano y combates técnicos accesibles."
   },
   {
     "id": 60,
@@ -788,7 +841,8 @@
     ],
     "price": 69.99,
     "image": "https://gmedia.playstation.com/is/image/SIEPDC/tekken-8-keyart-01-en-15may23?$native$",
-    "trailer": "https://www.youtube.com/watch?v=2hPuRQz6IlM"
+    "trailer": "https://www.youtube.com/watch?v=2hPuRQz6IlM",
+    "description": "El legendario torneo del Puño de Hierro regresa con motor moderno, combates agresivos impulsados por el sistema Heat y escenarios destructibles. Una entrega explosiva que continúa el drama de la familia Mishima."
   },
   {
     "id": 61,
@@ -800,7 +854,8 @@
     ],
     "price": 39.99,
     "image": "https://cdn1.epicgames.com/salesEvent/salesEvent/1bbe911a-6c89-490c-9230-cdd99c3be4b5_2560x1440-1c47786e1130e040a090368a1551a627",
-    "trailer": "https://www.youtube.com/watch?v=4yI8R5fV0c0"
+    "trailer": "https://www.youtube.com/watch?v=4yI8R5fV0c0",
+    "description": "En la Francia del siglo XIV devastada por la guerra y enjambres sobrenaturales de ratas, Amicia debe proteger a su hermano pequeño Hugo de la Inquisición. Una aventura sigilosa emotiva guiada por el fuego, la luz y el ingenio."
   },
   {
     "id": 62,
@@ -813,7 +868,8 @@
     ],
     "price": 39.99,
     "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS8cJgnNuRO5qZEzR7MOWAJ8CBnRaKHTEhmP1idqmiu3cokuIaAKKRCYMs&s=10",
-    "trailer": "https://www.youtube.com/watch?v=wJxNhJ8fiFk"
+    "trailer": "https://www.youtube.com/watch?v=wJxNhJ8fiFk",
+    "description": "Los androides 2B, 9S y A2 luchan por recuperar una Tierra abandonada dominada por máquinas en un conflicto lleno de giros filosóficos. Combate hack and slash fluido de PlatinumGames junto a una banda sonora inolvidable de Keiichi Okabe."
   },
   {
     "id": 63,
@@ -826,7 +882,8 @@
     ],
     "price": 59.99,
     "image": "https://images.steamusercontent.com/ugc/2019355369832417157/0589A1EE3E6E97247D21B72A5DBB8E25ECAC171F/?imw=5000&imh=5000&ima=fit&impolicy=Letterbox&imcolor=%23000000&letterbox=false",
-    "trailer": "https://www.youtube.com/watch?v=SKpSpvNmQCU"
+    "trailer": "https://www.youtube.com/watch?v=SKpSpvNmQCU",
+    "description": "De día sos un estudiante en Tokio cultivando amistades y actividades; de noche liderás a los Ladrones Fantasma infiltrándote en los corazones corruptos de adultos poderosos. Un JRPG rebosante de estilo, música acid-jazz y más de cien horas de historia."
   },
   {
     "id": 64,
@@ -839,7 +896,8 @@
     ],
     "price": 69.99,
     "image": "https://gh.cdn.sewest.net/assets/ident/pulse/a218ace0/FFVIIRINTERGRADE_Available_Now-1vq9ttoa5.jpg?quality=65",
-    "trailer": "https://www.youtube.com/watch?v=cM3k0l_mJqY"
+    "trailer": "https://www.youtube.com/watch?v=cM3k0l_mJqY",
+    "description": "Reimaginación espectacular de la épica aventura de Cloud Strife y el grupo Avalancha en la metrópoli distópica de Midgar. Combina combates híbridos en tiempo real y tácticos junto al episodio adicional protagonizado por Yuffie."
   },
   {
     "id": 65,
@@ -5608,5 +5666,2795 @@
     "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/444090/capsule_616x353.jpg",
     "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/444090/library_hero.jpg",
     "description": "Shooter de campeones con mazos personalizables para adaptar tu estilo de juego."
+  },
+  {
+    "id": 401,
+    "slug": "grand-theft-auto-vi",
+    "title": "Grand Theft Auto VI",
+    "genre": [
+      "Mundo Abierto",
+      "Acción",
+      "Aventura"
+    ],
+    "price": 69.99,
+    "image": "https://image.api.playstation.com/vulcan/ap/rnd/202606/1819/f73cd287d6bbf6a95aa5a93f5a294a2614288a00af4dcdba.png",
+    "banner": "https://image.api.playstation.com/vulcan/ap/rnd/202606/1819/f73cd287d6bbf6a95aa5a93f5a294a2614288a00af4dcdba.png",
+    "trailer": "https://www.youtube.com/watch?v=QdBZY2fkU-0",
+    "description": "Regresá al estado de Leonida y las calles de Vice City en el esperado mundo abierto de Rockstar Games con Lucia y Jason."
+  },
+  {
+    "id": 402,
+    "slug": "marvel-s-wolverine",
+    "title": "Marvel's Wolverine",
+    "genre": [
+      "Acción",
+      "Aventura"
+    ],
+    "price": 69.99,
+    "image": "https://image.api.playstation.com/vulcan/ap/rnd/202605/2215/a69481c5fa50fe19f42896d84fb7cbf37ab8646801a93322.png",
+    "banner": "https://image.api.playstation.com/vulcan/ap/rnd/202605/2215/a69481c5fa50fe19f42896d84fb7cbf37ab8646801a93322.png",
+    "trailer": "https://www.youtube.com/watch?v=Zcj9AzHv_l8",
+    "description": "Aventura madura y visceral de Insomniac Games protagonizada por Logan con combate brutal de garras de adamantium."
+  },
+  {
+    "id": 403,
+    "slug": "astro-bot",
+    "title": "Astro Bot",
+    "genre": [
+      "Plataformas",
+      "Aventura"
+    ],
+    "price": 59.99,
+    "image": "https://image.api.playstation.com/vulcan/ap/rnd/202406/0500/8f15268257b878597757fcc5f2c9545840867bc71fc863b1.png",
+    "banner": "https://image.api.playstation.com/vulcan/ap/rnd/202406/0500/8f15268257b878597757fcc5f2c9545840867bc71fc863b1.png",
+    "trailer": "https://www.youtube.com/watch?v=unYFdcEjV9k",
+    "description": "Ganador del GOTY 2024: una celebración brillante de plataformas 3D en más de 50 planetas llenos de secretos de PlayStation."
+  },
+  {
+    "id": 404,
+    "slug": "ghost-of-yotei",
+    "title": "Ghost of Yōtei",
+    "genre": [
+      "Mundo Abierto",
+      "Acción",
+      "Aventura"
+    ],
+    "price": 69.99,
+    "image": "https://image.api.playstation.com/vulcan/ap/rnd/202607/2723/890df32c227f619c5bd80e9f34ba2be53d0fea4b1615adee.png",
+    "banner": "https://image.api.playstation.com/vulcan/ap/rnd/202607/2723/890df32c227f619c5bd80e9f34ba2be53d0fea4b1615adee.png",
+    "trailer": "https://www.youtube.com/watch?v=7z7kqwuf0a8",
+    "description": "Ambientado en 1603 alrededor del monte Yōtei en Japón, sigue a Atsu en una nueva historia independiente de Sucker Punch."
+  },
+  {
+    "id": 405,
+    "slug": "death-stranding-2-on-the-beach",
+    "title": "Death Stranding 2: On the Beach",
+    "genre": [
+      "Aventura",
+      "Ciencia Ficción",
+      "Mundo Abierto"
+    ],
+    "price": 69.99,
+    "image": "https://image.api.playstation.com/vulcan/ap/rnd/202502/2711/cbc6c3135660ec68eacc766959a766b36d7ce3fa6010ca88.png",
+    "banner": "https://image.api.playstation.com/vulcan/ap/rnd/202502/2711/cbc6c3135660ec68eacc766959a766b36d7ce3fa6010ca88.png",
+    "trailer": "https://www.youtube.com/watch?v=wbLstJHlC4U",
+    "description": "Sam Porter Bridges regresa en una nueva expedición cinematográfica de Hideo Kojima más allá de la UCA."
+  },
+  {
+    "id": 406,
+    "slug": "bloodborne",
+    "title": "Bloodborne",
+    "genre": [
+      "Action RPG",
+      "Souls",
+      "Fantasía Oscura"
+    ],
+    "price": 19.99,
+    "image": "https://image.api.playstation.com/vulcan/img/rnd/202011/0713/WSZqsrnejjt85wYmUqeBQvMQ.png",
+    "banner": "https://image.api.playstation.com/vulcan/img/rnd/202011/0713/WSZqsrnejjt85wYmUqeBQvMQ.png",
+    "trailer": "https://www.youtube.com/watch?v=G203e1HhixY",
+    "description": "Obra maestra gótica de FromSoftware en la ciudad maldita de Yharnam con combate agresivo y horror cósmico."
+  },
+  {
+    "id": 407,
+    "slug": "demon-s-souls",
+    "title": "Demon's Souls",
+    "genre": [
+      "Action RPG",
+      "Souls",
+      "Fantasía Oscura"
+    ],
+    "price": 69.99,
+    "image": "https://image.api.playstation.com/vulcan/img/rnd/202011/1717/GemRaOZaCMhGxQ9dRhnQQyT5.png",
+    "banner": "https://image.api.playstation.com/vulcan/img/rnd/202011/1717/GemRaOZaCMhGxQ9dRhnQQyT5.png",
+    "trailer": "https://www.youtube.com/watch?v=2TMs2E6cms4",
+    "description": "Remake total para PS5 del clásico que dio origen al género Souls en el reino brumoso de Boletaria."
+  },
+  {
+    "id": 408,
+    "slug": "gran-turismo-7",
+    "title": "Gran Turismo 7",
+    "genre": [
+      "Carreras",
+      "Simulación",
+      "Deportes"
+    ],
+    "price": 69.99,
+    "image": "https://image.api.playstation.com/vulcan/ap/rnd/202511/0707/303f5701426596a09891f9f33fa93e49ae522d5295b26dce.png",
+    "banner": "https://image.api.playstation.com/vulcan/ap/rnd/202511/0707/303f5701426596a09891f9f33fa93e49ae522d5295b26dce.png",
+    "trailer": "https://www.youtube.com/watch?v=1tBUsXIkG1A",
+    "description": "El simulador de conducción insignia de PlayStation con cientos de autos, clima dinámico y historia automotriz."
+  },
+  {
+    "id": 409,
+    "slug": "marvel-s-spider-man-2",
+    "title": "Marvel's Spider-Man 2",
+    "genre": [
+      "Acción",
+      "Aventura",
+      "Mundo Abierto"
+    ],
+    "price": 40.19,
+    "image": "https://image.api.playstation.com/vulcan/ap/rnd/202306/1219/1c7b75d8ed9271516546560d219ad0b22ee0a263b4537bd8.png",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2651280/library_hero.jpg",
+    "trailer": "https://www.youtube.com/watch?v=nq1M_Wc4FIc",
+    "description": "Peter Parker y Miles Morales enfrentan juntos a Venom y Kraven el Cazador en una Nueva York expandida."
+  },
+  {
+    "id": 410,
+    "slug": "stellar-blade",
+    "title": "Stellar Blade",
+    "genre": [
+      "Action RPG",
+      "Acción",
+      "Ciencia Ficción"
+    ],
+    "price": 40.19,
+    "image": "https://image.api.playstation.com/vulcan/ap/rnd/202401/2211/f71b6b830f513e65fed45028e778a8ef4cbc8043bb10b723.png",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3489700/library_hero.jpg",
+    "trailer": "https://www.youtube.com/watch?v=DSznLWimMlU",
+    "description": "EVE combate a los Naytibas con acción ágil de desvíos y jefes espectaculares para reclamar la Tierra."
+  },
+  {
+    "id": 411,
+    "slug": "rise-of-the-ronin",
+    "title": "Rise of the Ronin",
+    "genre": [
+      "Action RPG",
+      "Mundo Abierto",
+      "Acción"
+    ],
+    "price": 24.99,
+    "image": "https://image.api.playstation.com/vulcan/ap/rnd/202312/0606/2ed20a5b41bf2b70d07f5b4cab0c25f34eacb55aabbd22c0.png",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1340990/library_hero.jpg",
+    "trailer": "https://www.youtube.com/watch?v=zS8EvlTGCiE",
+    "description": "RPG de mundo abierto de Team Ninja ambientado en el período Bakumatsu del Japón del siglo XIX."
+  },
+  {
+    "id": 412,
+    "slug": "until-dawn",
+    "title": "Until Dawn",
+    "genre": [
+      "Survival Horror",
+      "Narrativa",
+      "Misterio"
+    ],
+    "price": 29.99,
+    "image": "https://image.api.playstation.com/vulcan/ap/rnd/202401/2910/d48262b72a5a2daa3ca3aed6c8f42c44f3fdaf2902265a13.png",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2172010/library_hero.jpg",
+    "trailer": "https://www.youtube.com/watch?v=3NcF7EOnjow",
+    "description": "Remake en Unreal Engine 5 del thriller interactivo donde tus decisiones deciden quién sobrevive en Blackwood Mountain."
+  },
+  {
+    "id": 413,
+    "slug": "intergalactic-the-heretic-prophet",
+    "title": "Intergalactic: The Heretic Prophet",
+    "genre": [
+      "Acción",
+      "Aventura",
+      "Ciencia Ficción"
+    ],
+    "price": 69.99,
+    "image": "https://gmedia.playstation.com/is/image/SIEPDC/Intergalactic-keyart-01-en-13dec24?$facebook$",
+    "banner": "https://gmedia.playstation.com/is/image/SIEPDC/Intergalactic-keyart-01-en-13dec24?$facebook$",
+    "trailer": "https://www.youtube.com/watch?v=o7TVP6sQ5cM",
+    "description": "Nueva franquicia espacial de Naughty Dog protagonizada por la cazarrecompensas Jordan A. Mun varada en Sempiria."
+  },
+  {
+    "id": 414,
+    "slug": "saros",
+    "title": "Saros",
+    "genre": [
+      "Acción",
+      "Ciencia Ficción",
+      "Roguelike"
+    ],
+    "price": 69.99,
+    "image": "https://image.api.playstation.com/vulcan/ap/rnd/202509/2318/78549217df5077bea107700e077d04be6a9a4b0dfbcd821a.png",
+    "banner": "https://image.api.playstation.com/vulcan/ap/rnd/202509/2318/78549217df5077bea107700e077d04be6a9a4b0dfbcd821a.png",
+    "description": "Lo nuevo de Housemarque tras Returnal: acción atmosférica en el planeta cambiante Carcosa bajo un eclipse ominoso."
+  },
+  {
+    "id": 415,
+    "slug": "007-first-light",
+    "title": "007 First Light",
+    "genre": [
+      "Acción",
+      "Sigilo",
+      "Aventura"
+    ],
+    "price": 69.99,
+    "image": "https://image.api.playstation.com/vulcan/ap/rnd/202611/1615/2c975a51ef2fbcc2867bf9dfb1305f50aee0c166411ca27e.png",
+    "banner": "https://image.api.playstation.com/vulcan/ap/rnd/202611/1615/2c975a51ef2fbcc2867bf9dfb1305f50aee0c166411ca27e.png",
+    "description": "Historia de origen de James Bond desarrollada por IO Interactive combinando espionaje, acción y gadgets."
+  },
+  {
+    "id": 416,
+    "slug": "resident-evil-requiem",
+    "title": "Resident Evil Requiem",
+    "genre": [
+      "Survival Horror",
+      "Acción",
+      "Terror Psicológico"
+    ],
+    "price": 69.99,
+    "image": "https://image.api.playstation.com/vulcan/ap/rnd/202512/1205/79661d7a2bdb9784749b4e57e1456ca89f7ac7bed8615aee.png",
+    "banner": "https://image.api.playstation.com/vulcan/ap/rnd/202512/1205/79661d7a2bdb9784749b4e57e1456ca89f7ac7bed8615aee.png",
+    "description": "Nueva entrega principal de Resident Evil que regresa a las raíces del terror más opresivo."
+  },
+  {
+    "id": 417,
+    "slug": "phantom-blade-zero",
+    "title": "Phantom Blade Zero",
+    "genre": [
+      "Action RPG",
+      "Hack and Slash",
+      "Fantasía Oscura"
+    ],
+    "price": 69.99,
+    "image": "https://image.api.playstation.com/vulcan/ap/rnd/202607/2810/8ea15bce1b7336894aa364867c03a3ea32ecd2f1455a4333.png",
+    "banner": "https://image.api.playstation.com/vulcan/ap/rnd/202607/2810/8ea15bce1b7336894aa364867c03a3ea32ecd2f1455a4333.png",
+    "description": "Combate kung-fu punk ultrarrápido en un mundo oscuro donde el asesino Soul tiene 66 días de vida."
+  },
+  {
+    "id": 418,
+    "slug": "pragmata",
+    "title": "Pragmata",
+    "genre": [
+      "Ciencia Ficción",
+      "Acción",
+      "Aventura"
+    ],
+    "price": 69.99,
+    "image": "https://image.api.playstation.com/vulcan/ap/rnd/202511/2605/3d57b6ae9b22a4982f0272ef1c716ebbfee59b7ea1fe60af.png",
+    "banner": "https://image.api.playstation.com/vulcan/ap/rnd/202511/2605/3d57b6ae9b22a4982f0272ef1c716ebbfee59b7ea1fe60af.png",
+    "description": "Aventura de ciencia ficción de Capcom ambientada en una estación lunar distópica con un astronauta y una androide."
+  },
+  {
+    "id": 419,
+    "slug": "onimusha-way-of-the-sword",
+    "title": "Onimusha: Way of the Sword",
+    "genre": [
+      "Acción",
+      "Fantasía Oscura",
+      "Aventura"
+    ],
+    "price": 69.99,
+    "image": "https://image.api.playstation.com/vulcan/ap/rnd/202605/1308/79a186e6a055909cfeb66264230ad3d76915587b0269cd0d.png",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2638890/library_hero.jpg",
+    "description": "El regreso de la clásica saga de samuráis de Capcom en una Kioto del período Edo invadida por demonios Genma."
+  },
+  {
+    "id": 420,
+    "slug": "nioh-3",
+    "title": "Nioh 3",
+    "genre": [
+      "Action RPG",
+      "Souls",
+      "Acción"
+    ],
+    "price": 69.99,
+    "image": "https://image.api.playstation.com/vulcan/ap/rnd/202509/0401/835b207c01d1b02c29229e73fba0da13b914148c8b8bd4ed.png",
+    "banner": "https://image.api.playstation.com/vulcan/ap/rnd/202509/0401/835b207c01d1b02c29229e73fba0da13b914148c8b8bd4ed.png",
+    "description": "Nueva evolución del combate samurái y ninja de Team Ninja con campos abiertos infestados de yokai."
+  },
+  {
+    "id": 421,
+    "slug": "crimson-desert",
+    "title": "Crimson Desert",
+    "genre": [
+      "Action RPG",
+      "Mundo Abierto",
+      "Fantasía"
+    ],
+    "price": 55.99,
+    "image": "https://image.api.playstation.com/vulcan/ap/rnd/202608/2006/e8f306c89efa555a13e4d3910dafda994a14b2355f342802.png",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3321460/library_hero.jpg",
+    "description": "Aventura de acción en mundo abierto masivo protagonizada por Kliff y los Greymanes en el continente de Pywel."
+  },
+  {
+    "id": 422,
+    "slug": "the-witcher-iv",
+    "title": "The Witcher IV",
+    "genre": [
+      "RPG",
+      "Mundo Abierto",
+      "Fantasía"
+    ],
+    "price": 69.99,
+    "image": "https://public.cdn.cdpr.app/thewitcher/website/home/og-image/en.png",
+    "banner": "https://public.cdn.cdpr.app/thewitcher/website/home/og-image/en.png",
+    "description": "El inicio de una nueva saga de CD Projekt Red en Unreal Engine 5 protagonizada por Ciri como bruja."
+  },
+  {
+    "id": 423,
+    "slug": "silent-hill-f",
+    "title": "Silent Hill f",
+    "genre": [
+      "Survival Horror",
+      "Terror Psicológico",
+      "Misterio"
+    ],
+    "price": 69.99,
+    "image": "https://image.api.playstation.com/vulcan/ap/rnd/202505/0704/e81b1e0b80b2001d8a5070c5c465cbc7246e02d1da39fe76.png",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2947440/library_hero.jpg",
+    "description": "Una perturbadora historia independiente de Silent Hill ambientada en el Japón rural de la década de 1960."
+  },
+  {
+    "id": 424,
+    "slug": "shadow-of-the-colossus",
+    "title": "Shadow of the Colossus",
+    "genre": [
+      "Aventura",
+      "Fantasía",
+      "Puzzles"
+    ],
+    "price": 19.99,
+    "image": "https://image.api.playstation.com/vulcan/img/rnd/202010/2319/XtqYrG2LWer39eExYBsh9J5x.png",
+    "banner": "https://image.api.playstation.com/vulcan/img/rnd/202010/2319/XtqYrG2LWer39eExYBsh9J5x.png",
+    "description": "Remake sublime del clásico melancólico donde debés escalar y derrotar a dieciséis colosos gigantes."
+  },
+  {
+    "id": 425,
+    "slug": "infamous-second-son",
+    "title": "Infamous Second Son",
+    "genre": [
+      "Acción",
+      "Mundo Abierto",
+      "Aventura"
+    ],
+    "price": 19.99,
+    "image": "https://image.api.playstation.com/vulcan/img/rnd/202011/0700/enLAr4eVGBxWjrHh5nLTUSnn.png",
+    "banner": "https://image.api.playstation.com/vulcan/img/rnd/202011/0700/enLAr4eVGBxWjrHh5nLTUSnn.png",
+    "description": "Delsin Rowe absorbe poderes de humo, neón y video en una Seattle futurista vigilada."
+  },
+  {
+    "id": 426,
+    "slug": "the-last-guardian",
+    "title": "The Last Guardian",
+    "genre": [
+      "Aventura",
+      "Puzzles",
+      "Fantasía"
+    ],
+    "price": 19.99,
+    "image": "https://image.api.playstation.com/vulcan/img/rnd/202010/2318/3jnbbEumNaIlpdlyrq7pQUXe.png",
+    "banner": "https://image.api.playstation.com/vulcan/img/rnd/202010/2318/3jnbbEumNaIlpdlyrq7pQUXe.png",
+    "description": "Un niño forja un vínculo inolvidable con Trico, una criatura colosal mitad ave y mitad mamífero."
+  },
+  {
+    "id": 427,
+    "slug": "doom-the-dark-ages",
+    "title": "DOOM: The Dark Ages",
+    "genre": [
+      "FPS",
+      "Acción",
+      "Fantasía Oscura"
+    ],
+    "price": 24.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3017860/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3017860/library_hero.jpg",
+    "description": "Precuela medieval-sci-fi de DOOM donde el Slayer desata el escudo sierra y armas brutales contra el infierno."
+  },
+  {
+    "id": 428,
+    "slug": "elden-ring-nightreign",
+    "title": "ELDEN RING NIGHTREIGN",
+    "genre": [
+      "Action RPG",
+      "Cooperativo",
+      "Roguelike"
+    ],
+    "price": 39.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2622380/header.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2622380/library_hero.jpg",
+    "description": "Aventura cooperativa independiente en el universo de Elden Ring sobreviviendo tres noches contra jefes épicos."
+  },
+  {
+    "id": 429,
+    "slug": "assassin-s-creed-shadows",
+    "title": "Assassin's Creed Shadows",
+    "genre": [
+      "Action RPG",
+      "Mundo Abierto",
+      "Sigilo"
+    ],
+    "price": 69.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3159330/header.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3159330/library_hero.jpg",
+    "description": "Alterná entre la shinobi Naoe y el samurái Yasuke en el Japón feudal con estaciones dinámicas."
+  },
+  {
+    "id": 430,
+    "slug": "sid-meier-s-civilization-vii",
+    "title": "Sid Meier's Civilization VII",
+    "genre": [
+      "Estrategia",
+      "Por turnos",
+      "Simulación"
+    ],
+    "price": 49.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1295660/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1295660/library_hero.jpg",
+    "description": "Nueva evolución del 4X histórico con eras dinámicas y líderes combinables con distintas civilizaciones."
+  },
+  {
+    "id": 431,
+    "slug": "indiana-jones-and-the-great-circle",
+    "title": "Indiana Jones and the Great Circle",
+    "genre": [
+      "Aventura",
+      "Acción",
+      "Primera Persona"
+    ],
+    "price": 17.49,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3138470/header.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3138470/header.jpg",
+    "description": "Aventura cinematográfica en primera persona de MachineGames recorriendo misterios alrededor del mundo en 1937."
+  },
+  {
+    "id": 432,
+    "slug": "avowed",
+    "title": "Avowed",
+    "genre": [
+      "RPG",
+      "Fantasía",
+      "Primera Persona"
+    ],
+    "price": 24.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2457220/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2457220/library_hero.jpg",
+    "description": "RPG de acción en primera persona de Obsidian ambientado en las Tierras Vivientes de Eora."
+  },
+  {
+    "id": 433,
+    "slug": "metal-gear-solid-snake-eater",
+    "title": "METAL GEAR SOLID Δ: SNAKE EATER",
+    "genre": [
+      "Sigilo",
+      "Acción",
+      "Supervivencia"
+    ],
+    "price": 49.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2417610/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2417610/library_hero.jpg",
+    "description": "Remake total en Unreal Engine 5 de la obra maestra de infiltración en la jungla de Naked Snake."
+  },
+  {
+    "id": 434,
+    "slug": "borderlands-4",
+    "title": "Borderlands 4",
+    "genre": [
+      "FPS",
+      "Action RPG",
+      "Cooperativo"
+    ],
+    "price": 49.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1285190/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1285190/library_hero.jpg",
+    "description": "Nuevos Buscacámaras, movilidad mejorada y caos cooperativo en el planeta Kairos."
+  },
+  {
+    "id": 435,
+    "slug": "dying-light-the-beast",
+    "title": "Dying Light: The Beast",
+    "genre": [
+      "Supervivencia",
+      "Zombis",
+      "Acción"
+    ],
+    "price": 59.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3008130/header.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3008130/library_hero.jpg",
+    "description": "Kyle Crane regresa con poderes bestiales en una aventura independiente en Castor Woods."
+  },
+  {
+    "id": 436,
+    "slug": "little-nightmares-iii",
+    "title": "Little Nightmares III",
+    "genre": [
+      "Terror Psicológico",
+      "Cooperativo",
+      "Puzzles"
+    ],
+    "price": 34.79,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1392860/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1392860/library_hero.jpg",
+    "description": "Low y Alone cooperan para escapar de La Nada atravesando escenarios inquietantes."
+  },
+  {
+    "id": 437,
+    "slug": "reanimal",
+    "title": "REANIMAL",
+    "genre": [
+      "Survival Horror",
+      "Cooperativo",
+      "Terror Psicológico"
+    ],
+    "price": 39.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2129530/header.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2129530/library_hero.jpg",
+    "description": "Lo nuevo de los creadores originales de Little Nightmares: dos hermanos huyen de una isla infernal."
+  },
+  {
+    "id": 438,
+    "slug": "cronos-the-new-dawn",
+    "title": "Cronos: The New Dawn",
+    "genre": [
+      "Survival Horror",
+      "Ciencia Ficción",
+      "Acción"
+    ],
+    "price": 59.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2101960/header.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2101960/library_hero.jpg",
+    "description": "Terror y supervivencia de Bloober Team viajando entre una Polonia retrofuturista de los 80 y un páramo devastado."
+  },
+  {
+    "id": 439,
+    "slug": "arc-raiders",
+    "title": "ARC Raiders",
+    "genre": [
+      "Shooter Cooperativo",
+      "Ciencia Ficción",
+      "Multijugador"
+    ],
+    "price": 19.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1808500/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1808500/library_hero.jpg",
+    "description": "Shooter de extracción cooperativo resistiendo la amenaza mecanizada ARC sobre una Tierra retrofuturista."
+  },
+  {
+    "id": 440,
+    "slug": "dune-awakening",
+    "title": "Dune: Awakening",
+    "genre": [
+      "Supervivencia",
+      "Mundo Abierto",
+      "Multijugador"
+    ],
+    "price": 49.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1172710/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1172710/library_hero.jpg",
+    "description": "Sobreviví al desierto de Arrakis, cosechá especia y esquivá gusanos de arena en un MMO de supervivencia."
+  },
+  {
+    "id": 441,
+    "slug": "south-of-midnight",
+    "title": "South of Midnight",
+    "genre": [
+      "Aventura",
+      "Acción",
+      "Fantasía"
+    ],
+    "price": 34.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1934570/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1934570/library_hero.jpg",
+    "description": "Fábula oscura con estética stop-motion ambientada en el folclore del sur profundo estadounidense."
+  },
+  {
+    "id": 442,
+    "slug": "the-outer-worlds-2",
+    "title": "The Outer Worlds 2",
+    "genre": [
+      "RPG",
+      "Ciencia Ficción",
+      "Primera Persona"
+    ],
+    "price": 27.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1449110/header.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1449110/library_hero.jpg",
+    "description": "Secuela expandida de Obsidian en una nueva colonia llena de sátira, facciones y decisiones."
+  },
+  {
+    "id": 443,
+    "slug": "subnautica-2",
+    "title": "Subnautica 2",
+    "genre": [
+      "Supervivencia",
+      "Exploración",
+      "Cooperativo"
+    ],
+    "price": 29.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1962700/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1962700/library_hero.jpg",
+    "description": "Descendé a un nuevo océano alienígena con modo cooperativo y biomas inéditos."
+  },
+  {
+    "id": 444,
+    "slug": "slay-the-spire-2",
+    "title": "Slay the Spire 2",
+    "genre": [
+      "Roguelike",
+      "Estrategia",
+      "Indie"
+    ],
+    "price": 19.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2868840/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2868840/library_hero.jpg",
+    "description": "Regreso del rey de la construcción de mazos con nuevos personajes, enemigos y cartas."
+  },
+  {
+    "id": 445,
+    "slug": "gears-of-war-e-day",
+    "title": "Gears of War: E-Day",
+    "genre": [
+      "Acción",
+      "Cooperativo",
+      "Ciencia Ficción"
+    ],
+    "price": 48.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3010850/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3010850/library_hero.jpg",
+    "description": "Regreso a los orígenes junto a Marcus Fenix y Dom durante el terrorífico Día de la Emergencia."
+  },
+  {
+    "id": 446,
+    "slug": "fable",
+    "title": "Fable",
+    "genre": [
+      "Action RPG",
+      "Fantasía",
+      "Mundo Abierto"
+    ],
+    "price": 69.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2769570/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2769570/library_hero.jpg",
+    "description": "El reinicio moderno de Albion desarrollado por Playground Games con humor británico y magia."
+  },
+  {
+    "id": 447,
+    "slug": "battlefield-6",
+    "title": "Battlefield 6",
+    "genre": [
+      "FPS",
+      "Multijugador",
+      "Acción"
+    ],
+    "price": 23.09,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2807960/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2807960/library_hero.jpg",
+    "description": "Guerra moderna a gran escala con destrucción total y batallas de escuadras."
+  },
+  {
+    "id": 448,
+    "slug": "star-wars-outlaws",
+    "title": "Star Wars Outlaws",
+    "genre": [
+      "Aventura",
+      "Mundo Abierto",
+      "Sigilo"
+    ],
+    "price": 13.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2842040/header.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2842040/library_hero.jpg",
+    "description": "Primer mundo abierto de Star Wars siguiendo a la forajida Kay Vess y su compañero Nix."
+  },
+  {
+    "id": 449,
+    "slug": "dragon-age-the-veilguard",
+    "title": "Dragon Age: The Veilguard",
+    "genre": [
+      "Action RPG",
+      "Fantasía",
+      "Aventura"
+    ],
+    "price": 14.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1845910/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1845910/library_hero.jpg",
+    "description": "Reuní a la Guardia del Velo para frenar a dioses élficos corruptos en Thedas."
+  },
+  {
+    "id": 450,
+    "slug": "forza-motorsport",
+    "title": "Forza Motorsport",
+    "genre": [
+      "Carreras",
+      "Simulación",
+      "Deportes"
+    ],
+    "price": 27.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2440510/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2440510/library_hero.jpg",
+    "description": "Simulación en circuito con físicas renovadas de neumáticos, clima dinámico y cientos de autos."
+  },
+  {
+    "id": 451,
+    "slug": "microsoft-flight-simulator-2024",
+    "title": "Microsoft Flight Simulator 2024",
+    "genre": [
+      "Simulación",
+      "Exploración"
+    ],
+    "price": 48.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2537590/header.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2537590/library_hero.jpg",
+    "description": "Aviación profesional con misiones de rescate, incendios forestales y gemelo digital de la Tierra."
+  },
+  {
+    "id": 452,
+    "slug": "senua-s-saga-hellblade-ii",
+    "title": "Senua's Saga: Hellblade II",
+    "genre": [
+      "Aventura",
+      "Acción",
+      "Narrativa"
+    ],
+    "price": 49.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2461850/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2461850/library_hero.jpg",
+    "description": "Viaje brutal e inmersivo de Senua a través de la Islandia vikinga con apartado audiovisual de cine."
+  },
+  {
+    "id": 453,
+    "slug": "sniper-elite-resistance",
+    "title": "Sniper Elite: Resistance",
+    "genre": [
+      "Shooter Táctico",
+      "Sigilo",
+      "Acción"
+    ],
+    "price": 49.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2169200/header.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2169200/library_hero.jpg",
+    "description": "Operaciones encubiertas en la Francia ocupada con cámara de impacto de rayos X."
+  },
+  {
+    "id": 454,
+    "slug": "like-a-dragon-pirate-yakuza-in-hawaii",
+    "title": "Like a Dragon: Pirate Yakuza in Hawaii",
+    "genre": [
+      "Acción",
+      "Aventura",
+      "Mundo Abierto"
+    ],
+    "price": 14.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3061810/header.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3061810/library_hero.jpg",
+    "description": "Goro Majima pierde la memoria y se convierte en capitán pirata en las aguas de Hawái."
+  },
+  {
+    "id": 455,
+    "slug": "monster-hunter-stories-2-wings-of-ruin",
+    "title": "Monster Hunter Stories 2: Wings of Ruin",
+    "genre": [
+      "JRPG",
+      "Por turnos",
+      "Aventura"
+    ],
+    "price": 39.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1277400/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1277400/library_hero.jpg",
+    "description": "RPG por turnos criando y luchando codo a codo con Monsties del universo Monster Hunter."
+  },
+  {
+    "id": 456,
+    "slug": "the-first-berserker-khazan",
+    "title": "The First Berserker: Khazan",
+    "genre": [
+      "Action RPG",
+      "Souls",
+      "Acción"
+    ],
+    "price": 35.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2680010/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2680010/library_hero.jpg",
+    "description": "Combate brutal cel-shaded basado en desvíos protagonizado por el general exiliado Khazan."
+  },
+  {
+    "id": 457,
+    "slug": "ai-limit",
+    "title": "AI LIMIT",
+    "genre": [
+      "Action RPG",
+      "Souls",
+      "Ciencia Ficción"
+    ],
+    "price": 34.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2407270/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2407270/library_hero.jpg",
+    "description": "Souls-like anime postapocalíptico explorando la última ciudad de Havenswell."
+  },
+  {
+    "id": 458,
+    "slug": "enotria-the-last-song",
+    "title": "Enotria: The Last Song",
+    "genre": [
+      "Action RPG",
+      "Souls",
+      "Fantasía"
+    ],
+    "price": 39.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2102450/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2102450/library_hero.jpg",
+    "description": "Souls-like soleado inspirado en el folclore italiano cambiando máscaras con roles únicos."
+  },
+  {
+    "id": 459,
+    "slug": "bleach-rebirth-of-souls",
+    "title": "Bleach Rebirth of Souls",
+    "genre": [
+      "Lucha",
+      "Anime",
+      "Acción"
+    ],
+    "price": 59.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1689620/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1689620/library_hero.jpg",
+    "description": "Combates tácticos de espada reviviendo los duelos y Bankai icónicos de Bleach."
+  },
+  {
+    "id": 460,
+    "slug": "fatal-fury-city-of-the-wolves",
+    "title": "Fatal Fury: City of the Wolves",
+    "genre": [
+      "Lucha",
+      "2D",
+      "Competitivo"
+    ],
+    "price": 9.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2492040/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2492040/library_hero.jpg",
+    "description": "El legendario regreso de Fatal Fury con sistema REV y estilo artístico vibrante."
+  },
+  {
+    "id": 461,
+    "slug": "rivals-of-aether-ii",
+    "title": "Rivals of Aether II",
+    "genre": [
+      "Lucha",
+      "Plataformas",
+      "Competitivo"
+    ],
+    "price": 29.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2217000/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2217000/library_hero.jpg",
+    "description": "Lucha de plataformas competitiva de alta precisión con personajes elementales."
+  },
+  {
+    "id": 462,
+    "slug": "delta-force",
+    "title": "Delta Force",
+    "genre": [
+      "FPS",
+      "Shooter Táctico",
+      "Multijugador"
+    ],
+    "price": 0,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2507950/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2507950/library_hero.jpg",
+    "description": "Shooter táctico gratuito con guerra a gran escala, extracción y campaña Black Hawk Down."
+  },
+  {
+    "id": 463,
+    "slug": "arena-breakout-infinite",
+    "title": "Arena Breakout: Infinite",
+    "genre": [
+      "FPS",
+      "Shooter Táctico",
+      "Multijugador"
+    ],
+    "price": 0,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2073620/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2073620/library_hero.jpg",
+    "description": "Shooter de extracción táctico ultrarrealista centrado en riesgo y botín."
+  },
+  {
+    "id": 464,
+    "slug": "gray-zone-warfare",
+    "title": "Gray Zone Warfare",
+    "genre": [
+      "FPS",
+      "Shooter Táctico",
+      "Mundo Abierto"
+    ],
+    "price": 39.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2479810/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2479810/library_hero.jpg",
+    "description": "Simulador táctico en una isla del sudeste asiático con balística realista."
+  },
+  {
+    "id": 465,
+    "slug": "bodycam",
+    "title": "Bodycam",
+    "genre": [
+      "FPS",
+      "Multijugador",
+      "Acción"
+    ],
+    "price": 33.32,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2406770/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2406770/library_hero.jpg",
+    "description": "Shooter fotorrealista en Unreal Engine 5 con perspectiva de cámara corporal."
+  },
+  {
+    "id": 466,
+    "slug": "fragpunk",
+    "title": "FragPunk",
+    "genre": [
+      "FPS",
+      "Competitivo",
+      "Multijugador"
+    ],
+    "price": 0,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2943650/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2943650/library_hero.jpg",
+    "description": "Hero shooter 5v5 donde cartas modificadoras cambian las reglas de cada ronda."
+  },
+  {
+    "id": 467,
+    "slug": "mecha-break",
+    "title": "Mecha BREAK",
+    "genre": [
+      "Acción",
+      "Mechas",
+      "Multijugador"
+    ],
+    "price": 0,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2452280/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2452280/library_hero.jpg",
+    "description": "Combates aéreos y terrestres vertiginosos pilotando mechas personalizables."
+  },
+  {
+    "id": 468,
+    "slug": "infinity-nikki",
+    "title": "Infinity Nikki",
+    "genre": [
+      "Aventura",
+      "Mundo Abierto",
+      "Indie"
+    ],
+    "price": 0,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3164330/header.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3164330/library_hero.jpg",
+    "description": "Aventura acogedora en mundo abierto combinando exploración, plataformas y atuendos con habilidades."
+  },
+  {
+    "id": 469,
+    "slug": "throne-and-liberty",
+    "title": "Throne and Liberty",
+    "genre": [
+      "RPG",
+      "Mundo Abierto",
+      "Multijugador"
+    ],
+    "price": 0,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2429640/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2429640/library_hero.jpg",
+    "description": "MMORPG masivo de asedios y transformaciones animales en Solisium."
+  },
+  {
+    "id": 470,
+    "slug": "r-e-p-o",
+    "title": "R.E.P.O.",
+    "genre": [
+      "Terror Cooperativo",
+      "Cooperativo",
+      "Indie"
+    ],
+    "price": 9.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3241660/header.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3241660/library_hero.jpg",
+    "description": "Terror cooperativo con física hilarante recuperando objetos valiosos para hasta 6 amigos."
+  },
+  {
+    "id": 471,
+    "slug": "schedule-i",
+    "title": "Schedule I",
+    "genre": [
+      "Simulación",
+      "Cooperativo",
+      "Indie"
+    ],
+    "price": 19.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3164500/header.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3164500/library_hero.jpg",
+    "description": "Simulador de gestión y estrategia urbana para construir tu imperio desde cero solo o en coop."
+  },
+  {
+    "id": 472,
+    "slug": "blue-prince",
+    "title": "Blue Prince",
+    "genre": [
+      "Puzzles",
+      "Misterio",
+      "Indie"
+    ],
+    "price": 16.19,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1569580/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1569580/library_hero.jpg",
+    "description": "Explorá una mansión cuyas habitaciones cambian cada día mientras buscás el cuarto 46."
+  },
+  {
+    "id": 473,
+    "slug": "the-alters",
+    "title": "The Alters",
+    "genre": [
+      "Supervivencia",
+      "Ciencia Ficción",
+      "Estrategia"
+    ],
+    "price": 34.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1601570/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1601570/library_hero.jpg",
+    "description": "Creá versiones alternas de vos mismo para operar una base móvil y escapar de un planeta letal."
+  },
+  {
+    "id": 474,
+    "slug": "south-park-snow-day",
+    "title": "South Park: Snow Day!",
+    "genre": [
+      "Acción",
+      "Cooperativo",
+      "Aventura"
+    ],
+    "price": 29.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1214650/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1214650/library_hero.jpg",
+    "description": "Aventura cooperativa 3D en un día nevado caótico por las calles de South Park."
+  },
+  {
+    "id": 475,
+    "slug": "prince-of-persia-the-lost-crown",
+    "title": "Prince of Persia: The Lost Crown",
+    "genre": [
+      "Metroidvania",
+      "Plataformas",
+      "Acción"
+    ],
+    "price": 29.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2751000/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2751000/library_hero.jpg",
+    "description": "Metroidvania sobresaliente de Ubisoft con combate acrobático y poderes temporales."
+  },
+  {
+    "id": 476,
+    "slug": "the-rogue-prince-of-persia",
+    "title": "The Rogue Prince of Persia",
+    "genre": [
+      "Roguelike",
+      "Plataformas",
+      "Acción"
+    ],
+    "price": 8.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2717880/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2717880/library_hero.jpg",
+    "description": "Roguelite ágil de los creadores de Dead Cells centrado en parkour sobre muros."
+  },
+  {
+    "id": 477,
+    "slug": "pacific-drive",
+    "title": "Pacific Drive",
+    "genre": [
+      "Supervivencia",
+      "Carreras",
+      "Indie"
+    ],
+    "price": 17.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1458140/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1458140/library_hero.jpg",
+    "description": "Manejá y repará tu auto familiar atravesando anomalías sobrenaturales en la Zona Olímpica."
+  },
+  {
+    "id": 478,
+    "slug": "animal-well",
+    "title": "Animal Well",
+    "genre": [
+      "Metroidvania",
+      "Puzzles",
+      "Indie"
+    ],
+    "price": 24.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/813230/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/813230/library_hero.jpg",
+    "description": "Laberinto atmosférico repleto de secretos en capas, criaturas extrañas y herramientas creativas."
+  },
+  {
+    "id": 479,
+    "slug": "mouthwashing",
+    "title": "Mouthwashing",
+    "genre": [
+      "Terror Psicológico",
+      "Narrativa",
+      "Indie"
+    ],
+    "price": 12.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2475490/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2475490/library_hero.jpg",
+    "description": "Thriller psicológico claustrofóbico a bordo de una nave espacial carguera a la deriva."
+  },
+  {
+    "id": 480,
+    "slug": "still-wakes-the-deep",
+    "title": "Still Wakes the Deep",
+    "genre": [
+      "Survival Horror",
+      "Narrativa",
+      "Primera Persona"
+    ],
+    "price": 34.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1622910/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1622910/library_hero.jpg",
+    "description": "Terror narrativo en una plataforma petrolera escocesa aislada en 1975."
+  },
+  {
+    "id": 481,
+    "slug": "signalis",
+    "title": "Signalis",
+    "genre": [
+      "Survival Horror",
+      "Ciencia Ficción",
+      "Indie"
+    ],
+    "price": 19.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1262350/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1262350/library_hero.jpg",
+    "description": "Survival horror retrofuturista inspirado en los clásicos de PS1 con historia inolvidable."
+  },
+  {
+    "id": 482,
+    "slug": "crow-country",
+    "title": "Crow Country",
+    "genre": [
+      "Survival Horror",
+      "Misterio",
+      "Indie"
+    ],
+    "price": 19.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1996010/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1996010/library_hero.jpg",
+    "description": "Investigá un parque de diversiones abandonado en 1990 con estética clásica de terror."
+  },
+  {
+    "id": 483,
+    "slug": "miside",
+    "title": "MiSide",
+    "genre": [
+      "Terror Psicológico",
+      "Aventura",
+      "Indie"
+    ],
+    "price": 14.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2527500/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2527500/library_hero.jpg",
+    "description": "Aventura psicológica sorprendente cuando quedás atrapado dentro de un juego móvil."
+  },
+  {
+    "id": 484,
+    "slug": "neva",
+    "title": "Neva",
+    "genre": [
+      "Plataformas",
+      "Aventura",
+      "Indie"
+    ],
+    "price": 19.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2420660/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2420660/library_hero.jpg",
+    "description": "De los creadores de GRIS: la emotiva travesía de Alba y su loba a través de un mundo que decae."
+  },
+  {
+    "id": 485,
+    "slug": "lorelei-and-the-laser-eyes",
+    "title": "Lorelei and the Laser Eyes",
+    "genre": [
+      "Puzzles",
+      "Misterio",
+      "Indie"
+    ],
+    "price": 24.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2008920/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2008920/library_hero.jpg",
+    "description": "Acertijo surrealista en blanco y negro dentro de un hotel europeo lleno de secretos."
+  },
+  {
+    "id": 486,
+    "slug": "ufo-50",
+    "title": "UFO 50",
+    "genre": [
+      "Indie",
+      "Aventura",
+      "Estrategia"
+    ],
+    "price": 24.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1147860/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1147860/library_hero.jpg",
+    "description": "Cincuenta juegos completos inéditos creados como la biblioteca ficticia de una consola retro."
+  },
+  {
+    "id": 487,
+    "slug": "tactical-breach-wizards",
+    "title": "Tactical Breach Wizards",
+    "genre": [
+      "Estrategia",
+      "Por turnos",
+      "Indie"
+    ],
+    "price": 19.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1043810/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1043810/library_hero.jpg",
+    "description": "Combates tácticos por turnos con magos SWAT modernos y diálogos ingeniosos."
+  },
+  {
+    "id": 488,
+    "slug": "caves-of-qud",
+    "title": "Caves of Qud",
+    "genre": [
+      "RPG",
+      "Roguelike",
+      "Ciencia Ficción"
+    ],
+    "price": 29.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/333640/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/333640/library_hero.jpg",
+    "description": "Roguelike retrofuturista de ciencia ficción con simulación profunda y libertad total."
+  },
+  {
+    "id": 489,
+    "slug": "thank-goodness-you-re-here",
+    "title": "Thank Goodness You're Here!",
+    "genre": [
+      "Aventura",
+      "Indie"
+    ],
+    "price": 9.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2366980/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2366980/library_hero.jpg",
+    "description": "Comedia absurda dibujada a mano recorriendo un excéntrico pueblo del norte de Inglaterra."
+  },
+  {
+    "id": 490,
+    "slug": "chants-of-sennaar",
+    "title": "Chants of Sennaar",
+    "genre": [
+      "Puzzles",
+      "Aventura",
+      "Indie"
+    ],
+    "price": 19.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1931770/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1931770/library_hero.jpg",
+    "description": "Descifrá idiomas antiguos desconocidos para reunir a los pueblos de una torre misteriosa."
+  },
+  {
+    "id": 491,
+    "slug": "cocoon",
+    "title": "Cocoon",
+    "genre": [
+      "Puzzles",
+      "Aventura",
+      "Indie"
+    ],
+    "price": 9.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1497440/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1497440/library_hero.jpg",
+    "description": "Del diseñador de LIMBO e INSIDE: llevá mundos enteros dentro de orbes para resolver acertijos."
+  },
+  {
+    "id": 492,
+    "slug": "1000xresist",
+    "title": "1000xRESIST",
+    "genre": [
+      "Narrativa",
+      "Ciencia Ficción",
+      "Indie"
+    ],
+    "price": 9.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1675830/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1675830/library_hero.jpg",
+    "description": "Aventura narrativa de ciencia ficción aclamada por su escritura y dirección cinematográfica."
+  },
+  {
+    "id": 493,
+    "slug": "citizen-sleeper",
+    "title": "Citizen Sleeper",
+    "genre": [
+      "RPG",
+      "Ciencia Ficción",
+      "Indie"
+    ],
+    "price": 5.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1578650/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1578650/library_hero.jpg",
+    "description": "Sobreviví en una estación espacial decadente como un androide fugitivo usando dados."
+  },
+  {
+    "id": 494,
+    "slug": "citizen-sleeper-2-starward-vector",
+    "title": "Citizen Sleeper 2: Starward Vector",
+    "genre": [
+      "RPG",
+      "Ciencia Ficción",
+      "Indie"
+    ],
+    "price": 12.49,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2442460/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2442460/library_hero.jpg",
+    "description": "Secuela expandida liderando tu propia nave y tripulación por el cinturón estelar."
+  },
+  {
+    "id": 495,
+    "slug": "a-space-for-the-unbound",
+    "title": "A Space for the Unbound",
+    "genre": [
+      "Aventura",
+      "Narrativa",
+      "Indie"
+    ],
+    "price": 19.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1201270/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1201270/library_hero.jpg",
+    "description": "Historia emotiva en pixel art ambientada en la Indonesia de los años 90."
+  },
+  {
+    "id": 496,
+    "slug": "until-then",
+    "title": "Until Then",
+    "genre": [
+      "Narrativa",
+      "Aventura",
+      "Indie"
+    ],
+    "price": 19.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1574820/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1574820/library_hero.jpg",
+    "description": "Drama adolescente cinematográfico en Filipinas donde extrañas anomalías alteran recuerdos."
+  },
+  {
+    "id": 497,
+    "slug": "dungeons-of-hinterberg",
+    "title": "Dungeons of Hinterberg",
+    "genre": [
+      "Action RPG",
+      "Puzzles",
+      "Indie"
+    ],
+    "price": 22.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1983260/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1983260/library_hero.jpg",
+    "description": "Explorá mazmorras mágicas en los Alpes austríacos y hacé amigos en el pueblo."
+  },
+  {
+    "id": 498,
+    "slug": "kunitsu-gami-path-of-the-goddess",
+    "title": "Kunitsu-Gami: Path of the Goddess",
+    "genre": [
+      "Estrategia",
+      "Acción",
+      "Fantasía"
+    ],
+    "price": 39.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2510710/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2510710/library_hero.jpg",
+    "description": "Fusión original de acción y defensa táctica de Capcom inspirada en el folclore japonés."
+  },
+  {
+    "id": 499,
+    "slug": "banishers-ghosts-of-new-eden",
+    "title": "Banishers: Ghosts of New Eden",
+    "genre": [
+      "Action RPG",
+      "Narrativa",
+      "Aventura"
+    ],
+    "price": 49.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1493640/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1493640/library_hero.jpg",
+    "description": "Cazá fantasmas en la Norteamérica de 1695 tomando decisiones imposibles por amor."
+  },
+  {
+    "id": 500,
+    "slug": "alone-in-the-dark",
+    "title": "Alone in the Dark",
+    "genre": [
+      "Survival Horror",
+      "Misterio",
+      "Acción"
+    ],
+    "price": 39.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1310410/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1310410/library_hero.jpg",
+    "description": "Reimaginación del pionero del survival horror en la mansión Derceto de los años 20."
+  },
+  {
+    "id": 501,
+    "slug": "flintlock-the-siege-of-dawn",
+    "title": "Flintlock: The Siege of Dawn",
+    "genre": [
+      "Action RPG",
+      "Souls",
+      "Fantasía"
+    ],
+    "price": 39.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1832040/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1832040/library_hero.jpg",
+    "description": "Acción con pólvora y magia enfrentando dioses antiguos junto a tu compañero Enki."
+  },
+  {
+    "id": 502,
+    "slug": "unknown-9-awakening",
+    "title": "Unknown 9: Awakening",
+    "genre": [
+      "Acción",
+      "Aventura",
+      "Sigilo"
+    ],
+    "price": 12.49,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1477940/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1477940/library_hero.jpg",
+    "description": "Haroona manipula el Pliegue, una dimensión oculta, para enfrentarse a una sociedad secreta."
+  },
+  {
+    "id": 503,
+    "slug": "warhammer-40-000-rogue-trader",
+    "title": "Warhammer 40,000: Rogue Trader",
+    "genre": [
+      "RPG",
+      "Por turnos",
+      "Ciencia Ficción"
+    ],
+    "price": 49.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2186680/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2186680/library_hero.jpg",
+    "description": "CRPG profundo de Owlcat comandando tu nave y séquito en la Extensión de Koronus."
+  },
+  {
+    "id": 504,
+    "slug": "granblue-fantasy-relink",
+    "title": "Granblue Fantasy: Relink",
+    "genre": [
+      "Action RPG",
+      "Anime",
+      "Cooperativo"
+    ],
+    "price": 39.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/881020/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/881020/library_hero.jpg",
+    "description": "Combate de acción espectacular con jefes monumentales en los cielos de Zegagrande."
+  },
+  {
+    "id": 505,
+    "slug": "shin-megami-tensei-v-vengeance",
+    "title": "Shin Megami Tensei V: Vengeance",
+    "genre": [
+      "JRPG",
+      "Por turnos",
+      "Fantasía Oscura"
+    ],
+    "price": 17.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1875830/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1875830/library_hero.jpg",
+    "description": "Edición definitiva con una nueva ruta argumental completa y más de 270 demonios."
+  },
+  {
+    "id": 506,
+    "slug": "romancing-saga-2-revenge-of-the-seven",
+    "title": "Romancing SaGa 2: Revenge of the Seven",
+    "genre": [
+      "JRPG",
+      "Por turnos",
+      "Fantasía"
+    ],
+    "price": 19.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2455640/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2455640/library_hero.jpg",
+    "description": "Remake 3D del clásico JRPG generacional defendiendo tu imperio durante siglos."
+  },
+  {
+    "id": 507,
+    "slug": "visions-of-mana",
+    "title": "Visions of Mana",
+    "genre": [
+      "Action RPG",
+      "JRPG",
+      "Fantasía"
+    ],
+    "price": 23.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2490990/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2490990/library_hero.jpg",
+    "description": "Aventura colorida de acción en tiempo real peregrinando hacia el Árbol de Mana."
+  },
+  {
+    "id": 508,
+    "slug": "sand-land",
+    "title": "Sand Land",
+    "genre": [
+      "Action RPG",
+      "Aventura",
+      "Anime"
+    ],
+    "price": 59.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1979440/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1979440/library_hero.jpg",
+    "description": "Aventura en el desierto diseñada por Akira Toriyama construyendo tanques y vehículos."
+  },
+  {
+    "id": 509,
+    "slug": "fantasian-neo-dimension",
+    "title": "FANTASIAN Neo Dimension",
+    "genre": [
+      "JRPG",
+      "Por turnos",
+      "Fantasía"
+    ],
+    "price": 19.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2844850/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2844850/library_hero.jpg",
+    "description": "RPG de Hironobu Sakaguchi con escenarios construidos a partir de dioramas reales hechos a mano."
+  },
+  {
+    "id": 510,
+    "slug": "suikoden-i-ii-hd-remaster",
+    "title": "Suikoden I&II HD Remaster",
+    "genre": [
+      "JRPG",
+      "Por turnos",
+      "Fantasía"
+    ],
+    "price": 49.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1932640/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1932640/library_hero.jpg",
+    "description": "Dos leyendas del JRPG político con 108 estrellas del destino remasterizadas en HD."
+  },
+  {
+    "id": 511,
+    "slug": "dragon-quest-iii-hd-2d-remake",
+    "title": "DRAGON QUEST III HD-2D Remake",
+    "genre": [
+      "JRPG",
+      "Por turnos",
+      "Fantasía"
+    ],
+    "price": 29.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2701660/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2701660/library_hero.jpg",
+    "description": "El origen de la trilogía de Erdrick renacido con el deslumbrante motor HD-2D."
+  },
+  {
+    "id": 512,
+    "slug": "trails-through-daybreak",
+    "title": "Trails through Daybreak",
+    "genre": [
+      "JRPG",
+      "Por turnos",
+      "Anime"
+    ],
+    "price": 35.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2138610/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2138610/library_hero.jpg",
+    "description": "Nuevo arco de la saga Trails ambientado en la República de Calvard con combate híbrido."
+  },
+  {
+    "id": 513,
+    "slug": "atelier-yumia",
+    "title": "Atelier Yumia",
+    "genre": [
+      "JRPG",
+      "Action RPG",
+      "Anime"
+    ],
+    "price": 39.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3123410/header.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3123410/library_hero.jpg",
+    "description": "Exploración abierta y alquimia moderna descubriendo secretos de un imperio caído."
+  },
+  {
+    "id": 514,
+    "slug": "dynasty-warriors-origins",
+    "title": "Dynasty Warriors: Origins",
+    "genre": [
+      "Acción",
+      "Hack and Slash",
+      "Estrategia"
+    ],
+    "price": 69.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2384580/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2384580/library_hero.jpg",
+    "description": "Batallas masivas contra miles de soldados en pantalla en los Tres Reinos."
+  },
+  {
+    "id": 515,
+    "slug": "ninja-gaiden-2-black",
+    "title": "NINJA GAIDEN 2 Black",
+    "genre": [
+      "Hack and Slash",
+      "Acción"
+    ],
+    "price": 19.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3287520/header.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3287520/library_hero.jpg",
+    "description": "Remasterización en Unreal Engine 5 del legendario hack and slash de Ryu Hayabusa."
+  },
+  {
+    "id": 516,
+    "slug": "ninja-gaiden-4",
+    "title": "NINJA GAIDEN 4",
+    "genre": [
+      "Hack and Slash",
+      "Acción"
+    ],
+    "price": 34.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2627260/header.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2627260/library_hero.jpg",
+    "description": "Nueva entrega frenética co-desarrollada por Team Ninja y PlatinumGames."
+  },
+  {
+    "id": 517,
+    "slug": "lost-soul-aside",
+    "title": "Lost Soul Aside",
+    "genre": [
+      "Action RPG",
+      "Hack and Slash",
+      "Fantasía"
+    ],
+    "price": 19.79,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3378960/header.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3378960/library_hero.jpg",
+    "description": "Combate aéreo estilizado y vertiginoso en un universo de fantasía sci-fi."
+  },
+  {
+    "id": 518,
+    "slug": "gothic-1-remake",
+    "title": "Gothic 1 Remake",
+    "genre": [
+      "RPG",
+      "Fantasía",
+      "Mundo Abierto"
+    ],
+    "price": 49.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1297900/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1297900/library_hero.jpg",
+    "description": "Reconstrucción fiel del clásico RPG europeo dentro de la colonia penal de Khorinis."
+  },
+  {
+    "id": 519,
+    "slug": "titan-quest-ii",
+    "title": "Titan Quest II",
+    "genre": [
+      "Action RPG",
+      "Mitología",
+      "Fantasía"
+    ],
+    "price": 39.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1154030/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1154030/library_hero.jpg",
+    "description": "Regreso a la mitología griega enfrentando a Némesis con clases duales personalizables."
+  },
+  {
+    "id": 520,
+    "slug": "pathologic-3",
+    "title": "Pathologic 3",
+    "genre": [
+      "Survival Horror",
+      "RPG",
+      "Misterio"
+    ],
+    "price": 34.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3199650/header.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3199650/library_hero.jpg",
+    "description": "Doce días para detener una plaga imposible en una estepa surrealista."
+  },
+  {
+    "id": 521,
+    "slug": "hell-is-us",
+    "title": "Hell is Us",
+    "genre": [
+      "Acción",
+      "Aventura",
+      "Misterio"
+    ],
+    "price": 14.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1620730/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1620730/library_hero.jpg",
+    "description": "Exploración sin mapas ni brújula en un país devastado por la guerra y criaturas extrañas."
+  },
+  {
+    "id": 522,
+    "slug": "directive-8020",
+    "title": "Directive 8020",
+    "genre": [
+      "Survival Horror",
+      "Ciencia Ficción",
+      "Narrativa"
+    ],
+    "price": 49.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2255370/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2255370/library_hero.jpg",
+    "description": "Terror espacial de Supermassive Games a bordo de la nave colonia Cassiopeia."
+  },
+  {
+    "id": 523,
+    "slug": "judas",
+    "title": "Judas",
+    "genre": [
+      "FPS",
+      "Ciencia Ficción",
+      "Narrativa"
+    ],
+    "price": 59.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3194440/header.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3194440/library_hero.jpg",
+    "description": "Lo nuevo de Ken Levine (creador de BioShock) a bordo de una nave espacial que se desintegra."
+  },
+  {
+    "id": 524,
+    "slug": "deadlock",
+    "title": "Deadlock",
+    "genre": [
+      "MOBA",
+      "FPS",
+      "Multijugador"
+    ],
+    "price": 0,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1422450/header.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1422450/library_hero.jpg",
+    "description": "El nuevo shooter MOBA 6v6 de Valve combinando carriles, tirolesas y habilidades."
+  },
+  {
+    "id": 525,
+    "slug": "killing-floor-3",
+    "title": "Killing Floor 3",
+    "genre": [
+      "FPS",
+      "Cooperativo",
+      "Zombis"
+    ],
+    "price": 39.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1430190/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1430190/library_hero.jpg",
+    "description": "Acción sangrienta cooperativa contra oleadas de Zeds biomecánicos en el año 2091."
+  },
+  {
+    "id": 526,
+    "slug": "inzoi",
+    "title": "inZOI",
+    "genre": [
+      "Simulación",
+      "Sandbox"
+    ],
+    "price": 39.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2456740/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2456740/library_hero.jpg",
+    "description": "Simulador de vida fotorrealista en Unreal Engine 5 con personalización profunda."
+  },
+  {
+    "id": 527,
+    "slug": "two-point-museum",
+    "title": "Two Point Museum",
+    "genre": [
+      "Simulación",
+      "Estrategia"
+    ],
+    "price": 20.09,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2185060/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2185060/library_hero.jpg",
+    "description": "Diseñá exposiciones, mandá expediciones y administrá museos llenos de humor."
+  },
+  {
+    "id": 528,
+    "slug": "planet-coaster-2",
+    "title": "Planet Coaster 2",
+    "genre": [
+      "Simulación",
+      "Estrategia"
+    ],
+    "price": 22.74,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2688950/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2688950/library_hero.jpg",
+    "description": "Construí parques de atracciones y parques acuáticos con toboganes y piscinas."
+  },
+  {
+    "id": 529,
+    "slug": "cities-skylines-ii",
+    "title": "Cities: Skylines II",
+    "genre": [
+      "Simulación",
+      "Estrategia"
+    ],
+    "price": 49.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/949230/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/949230/library_hero.jpg",
+    "description": "Construcción de metrópolis modernas con economía profunda y simulación de tráfico."
+  },
+  {
+    "id": 530,
+    "slug": "age-of-wonders-4",
+    "title": "Age of Wonders 4",
+    "genre": [
+      "Estrategia",
+      "Por turnos",
+      "Fantasía"
+    ],
+    "price": 49.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1669000/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1669000/library_hero.jpg",
+    "description": "4X fantástico donde creás tu propia raza mágica y transformás el reino con hechizos."
+  },
+  {
+    "id": 531,
+    "slug": "ara-history-untold",
+    "title": "Ara: History Untold",
+    "genre": [
+      "Estrategia",
+      "Por turnos",
+      "Simulación"
+    ],
+    "price": 19.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2021880/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2021880/library_hero.jpg",
+    "description": "Gran estrategia histórica con turnos simultáneos y un mundo vivo a escala detallada."
+  },
+  {
+    "id": 532,
+    "slug": "sins-of-a-solar-empire-ii",
+    "title": "Sins of a Solar Empire II",
+    "genre": [
+      "Estrategia",
+      "Ciencia Ficción"
+    ],
+    "price": 24.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1575940/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1575940/library_hero.jpg",
+    "description": "Estrategia espacial 4X en tiempo real con planetas orbitando y flotas gigantescas."
+  },
+  {
+    "id": 533,
+    "slug": "homeworld-3",
+    "title": "Homeworld 3",
+    "genre": [
+      "Estrategia",
+      "Ciencia Ficción"
+    ],
+    "price": 19.79,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1840080/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1840080/library_hero.jpg",
+    "description": "Batallas tácticas espaciales en 3D completo entre megalitos cósmicos."
+  },
+  {
+    "id": 534,
+    "slug": "tempest-rising",
+    "title": "Tempest Rising",
+    "genre": [
+      "Estrategia",
+      "Ciencia Ficción"
+    ],
+    "price": 21.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1486920/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1486920/library_hero.jpg",
+    "description": "Estrategia clásica en tiempo real inspirada en Command & Conquer en una Tierra alternativa."
+  },
+  {
+    "id": 535,
+    "slug": "total-war-pharaoh-dynasties",
+    "title": "Total War: PHARAOH DYNASTIES",
+    "genre": [
+      "Estrategia",
+      "Simulación",
+      "Por turnos"
+    ],
+    "price": 39.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2951630/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2951630/library_hero.jpg",
+    "description": "Expansión monumental de la Edad de Bronce desde Egipto hasta Troya y Babilonia."
+  },
+  {
+    "id": 536,
+    "slug": "tiny-glade",
+    "title": "Tiny Glade",
+    "genre": [
+      "Simulación",
+      "Sandbox",
+      "Indie"
+    ],
+    "price": 14.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2198150/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2198150/library_hero.jpg",
+    "description": "Construcción relajante y sin reglas de castillos y dioramas encantadores."
+  },
+  {
+    "id": 537,
+    "slug": "fields-of-mistria",
+    "title": "Fields of Mistria",
+    "genre": [
+      "Simulación",
+      "RPG",
+      "Indie"
+    ],
+    "price": 13.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2142790/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2142790/library_hero.jpg",
+    "description": "Granja acogedora con estética anime retro de los 90, magia y vecinos encantadores."
+  },
+  {
+    "id": 538,
+    "slug": "chef-rpg",
+    "title": "Chef RPG",
+    "genre": [
+      "Simulación",
+      "RPG",
+      "Indie"
+    ],
+    "price": 14.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1796790/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1796790/library_hero.jpg",
+    "description": "Cazá ingredientes, cociná recetas y restaurá un restaurante en una ciudad costera."
+  },
+  {
+    "id": 539,
+    "slug": "tavern-manager-simulator",
+    "title": "Tavern Manager Simulator",
+    "genre": [
+      "Simulación",
+      "Indie"
+    ],
+    "price": 14.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2756770/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2756770/library_hero.jpg",
+    "description": "Reconstruí y administrá tu propia taberna medieval sirviendo a aventureros."
+  },
+  {
+    "id": 540,
+    "slug": "crime-scene-cleaner",
+    "title": "Crime Scene Cleaner",
+    "genre": [
+      "Simulación",
+      "Indie"
+    ],
+    "price": 20.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1040200/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1040200/library_hero.jpg",
+    "description": "Limpiá escenas del crimen con herramientas especializadas y secretos en cada misión."
+  },
+  {
+    "id": 541,
+    "slug": "liar-s-bar",
+    "title": "Liar's Bar",
+    "genre": [
+      "Multijugador",
+      "Estrategia",
+      "Indie"
+    ],
+    "price": 6.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3097560/header.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3097560/library_hero.jpg",
+    "description": "Engaño y tensión en una mesa de bar oscura jugando a la mentira con amigos."
+  },
+  {
+    "id": 542,
+    "slug": "chained-together",
+    "title": "Chained Together",
+    "genre": [
+      "Plataformas",
+      "Cooperativo",
+      "Indie"
+    ],
+    "price": 4.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2567870/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2567870/library_hero.jpg",
+    "description": "Escalá desde el infierno encadenado a tus amigos donde la caída de uno arrastra a todos."
+  },
+  {
+    "id": 543,
+    "slug": "panicore",
+    "title": "Panicore",
+    "genre": [
+      "Terror Cooperativo",
+      "Supervivencia",
+      "Indie"
+    ],
+    "price": 9.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2695940/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2695940/library_hero.jpg",
+    "description": "Exploración urbana cooperativa escapando de criaturas que escuchan tu micrófono."
+  },
+  {
+    "id": 544,
+    "slug": "backrooms-escape-together",
+    "title": "Backrooms: Escape Together",
+    "genre": [
+      "Terror Cooperativo",
+      "Supervivencia",
+      "Indie"
+    ],
+    "price": 9.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2141730/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2141730/library_hero.jpg",
+    "description": "Sobreviví a niveles liminales generados en cooperativo buscando la salida."
+  },
+  {
+    "id": 545,
+    "slug": "abiotic-factor",
+    "title": "Abiotic Factor",
+    "genre": [
+      "Supervivencia",
+      "Crafteo",
+      "Cooperativo"
+    ],
+    "price": 34.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/427410/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/427410/library_hero.jpg",
+    "description": "Científicos atrapados en un laboratorio subterráneo lleno de anomalías estilo Half-Life."
+  },
+  {
+    "id": 546,
+    "slug": "soulmask",
+    "title": "Soulmask",
+    "genre": [
+      "Supervivencia",
+      "Crafteo",
+      "Mundo Abierto"
+    ],
+    "price": 29.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2646460/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2646460/library_hero.jpg",
+    "description": "Supervivencia tribal con máscaras ancestrales y gestión automática de tu tribu."
+  },
+  {
+    "id": 547,
+    "slug": "bellwright",
+    "title": "Bellwright",
+    "genre": [
+      "Supervivencia",
+      "Estrategia",
+      "RPG"
+    ],
+    "price": 29.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1812450/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1812450/library_hero.jpg",
+    "description": "Construí aldeas y liderá una rebelión medieval contra la corona."
+  },
+  {
+    "id": 548,
+    "slug": "sunkenland",
+    "title": "Sunkenland",
+    "genre": [
+      "Supervivencia",
+      "Crafteo",
+      "Cooperativo"
+    ],
+    "price": 19.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2080690/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2080690/library_hero.jpg",
+    "description": "Supervivencia postapocalíptica estilo Waterworld buceando en ciudades inundadas."
+  },
+  {
+    "id": 549,
+    "slug": "forever-skies",
+    "title": "Forever Skies",
+    "genre": [
+      "Supervivencia",
+      "Ciencia Ficción",
+      "Crafteo"
+    ],
+    "price": 29.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1641960/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1641960/library_hero.jpg",
+    "description": "Construí y piloteá tu propia aeronave sobre una Tierra cubierta de polvo tóxico."
+  },
+  {
+    "id": 550,
+    "slug": "aloft",
+    "title": "Aloft",
+    "genre": [
+      "Supervivencia",
+      "Sandbox",
+      "Cooperativo"
+    ],
+    "price": 17.49,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1660080/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1660080/library_hero.jpg",
+    "description": "Convertí islas flotantes en barcos voladores para sanar ecosistemas corruptos."
+  },
+  {
+    "id": 551,
+    "slug": "foundry",
+    "title": "Foundry",
+    "genre": [
+      "Simulación",
+      "Crafteo",
+      "Sandbox"
+    ],
+    "price": 20.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/983870/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/983870/library_hero.jpg",
+    "description": "Construí fábricas automatizadas en un mundo voxel infinito en primera persona."
+  },
+  {
+    "id": 552,
+    "slug": "shapez-2",
+    "title": "Shapez 2",
+    "genre": [
+      "Puzzles",
+      "Simulación",
+      "Estrategia"
+    ],
+    "price": 29.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2162800/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2162800/library_hero.jpg",
+    "description": "Automatización minimalista en 3D procesando figuras geométricas a escala espacial."
+  },
+  {
+    "id": 553,
+    "slug": "timberborn",
+    "title": "Timberborn",
+    "genre": [
+      "Estrategia",
+      "Simulación",
+      "Indie"
+    ],
+    "price": 34.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1062090/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1062090/library_hero.jpg",
+    "description": "Construí colonias de castores ingenieros dominando presas de agua y madera."
+  },
+  {
+    "id": 554,
+    "slug": "pioneers-of-pagonia",
+    "title": "Pioneers of Pagonia",
+    "genre": [
+      "Estrategia",
+      "Simulación"
+    ],
+    "price": 34.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2155180/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2155180/library_hero.jpg",
+    "description": "Del creador original de The Settlers: construí economías bulliciosas en islas fantásticas."
+  },
+  {
+    "id": 555,
+    "slug": "norland",
+    "title": "Norland",
+    "genre": [
+      "Estrategia",
+      "Simulación"
+    ],
+    "price": 14.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1857090/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1857090/library_hero.jpg",
+    "description": "Generador de historias medievales combinando política familiar, intrigas y economía."
+  },
+  {
+    "id": 556,
+    "slug": "cataclismo",
+    "title": "Cataclismo",
+    "genre": [
+      "Estrategia",
+      "Supervivencia",
+      "Indie"
+    ],
+    "price": 8.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1422440/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1422440/library_hero.jpg",
+    "description": "Construí fortalezas ladrillo a ladrillo de día y defendelas de horrores de noche."
+  },
+  {
+    "id": 557,
+    "slug": "thronefall",
+    "title": "Thronefall",
+    "genre": [
+      "Estrategia",
+      "Minimalista",
+      "Indie"
+    ],
+    "price": 6.49,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2239150/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2239150/library_hero.jpg",
+    "description": "Estrategia minimalista y adictiva defendiendo tu pequeño reino cada noche."
+  },
+  {
+    "id": 558,
+    "slug": "9-kings",
+    "title": "9 Kings",
+    "genre": [
+      "Roguelike",
+      "Estrategia",
+      "Indie"
+    ],
+    "price": 9.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2784470/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2784470/library_hero.jpg",
+    "description": "Constructor de reinos roguelike ultrarrápido combinando cartas y combos locos."
+  },
+  {
+    "id": 559,
+    "slug": "monster-train-2",
+    "title": "Monster Train 2",
+    "genre": [
+      "Roguelike",
+      "Estrategia",
+      "Indie"
+    ],
+    "price": 24.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2742830/header.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2742830/library_hero.jpg",
+    "description": "Secuela del aclamado roguelike táctico de cartas defendiendo un tren en múltiples pisos."
+  },
+  {
+    "id": 560,
+    "slug": "shogun-showdown",
+    "title": "Shogun Showdown",
+    "genre": [
+      "Roguelike",
+      "Estrategia",
+      "Por turnos"
+    ],
+    "price": 14.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2084000/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2084000/library_hero.jpg",
+    "description": "Combate táctico por turnos con construcción de combos y estética japonesa en pixel art."
+  },
+  {
+    "id": 561,
+    "slug": "cobalt-core",
+    "title": "Cobalt Core",
+    "genre": [
+      "Roguelike",
+      "Estrategia",
+      "Ciencia Ficción"
+    ],
+    "price": 19.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2179850/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2179850/library_hero.jpg",
+    "description": "Combates espaciales de cartas donde la posición de tu nave es clave en cada turno."
+  },
+  {
+    "id": 562,
+    "slug": "wildfrost",
+    "title": "Wildfrost",
+    "genre": [
+      "Roguelike",
+      "Estrategia",
+      "Indie"
+    ],
+    "price": 19.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1811990/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1811990/library_hero.jpg",
+    "description": "Cartas tácticas vibrantes y desafiantes enfrentando un invierno eterno."
+  },
+  {
+    "id": 563,
+    "slug": "backpack-battles",
+    "title": "Backpack Battles",
+    "genre": [
+      "Estrategia",
+      "Multijugador",
+      "Indie"
+    ],
+    "price": 14.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2427700/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2427700/library_hero.jpg",
+    "description": "Auto-battler adictivo donde organizar objetos en tu mochila crea sinergias imparables."
+  },
+  {
+    "id": 564,
+    "slug": "peglin",
+    "title": "Peglin",
+    "genre": [
+      "Roguelike",
+      "Indie",
+      "Estrategia"
+    ],
+    "price": 19.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1296610/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1296610/library_hero.jpg",
+    "description": "Pachinko roguelike rebotando orbes especiales para derrotar jefes de mazmorra."
+  },
+  {
+    "id": 565,
+    "slug": "ravenswatch",
+    "title": "Ravenswatch",
+    "genre": [
+      "Roguelike",
+      "Cooperativo",
+      "Acción"
+    ],
+    "price": 9.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2071280/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2071280/library_hero.jpg",
+    "description": "Héroes de cuentos oscuros cooperando contra pesadillas en un mapa contrarreloj."
+  },
+  {
+    "id": 566,
+    "slug": "windblown",
+    "title": "Windblown",
+    "genre": [
+      "Roguelike",
+      "Acción",
+      "Cooperativo"
+    ],
+    "price": 24.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1911610/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1911610/library_hero.jpg",
+    "description": "De los creadores de Dead Cells: acción relámpago 3D para hasta 3 jugadores."
+  },
+  {
+    "id": 567,
+    "slug": "sworn",
+    "title": "Sworn",
+    "genre": [
+      "Roguelike",
+      "Cooperativo",
+      "Acción"
+    ],
+    "price": 24.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1763250/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1763250/library_hero.jpg",
+    "description": "Acción cooperativa estilo Hades enfrentando a un Rey Arturo corrompido."
+  },
+  {
+    "id": 568,
+    "slug": "roboquest",
+    "title": "Roboquest",
+    "genre": [
+      "FPS",
+      "Roguelike",
+      "Cooperativo"
+    ],
+    "price": 24.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/692890/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/692890/library_hero.jpg",
+    "description": "FPS roguelite ultraveloz y fluido para jugar solo o en dúo."
+  },
+  {
+    "id": 569,
+    "slug": "mullet-madjack",
+    "title": "Mullet MadJack",
+    "genre": [
+      "FPS",
+      "Acción",
+      "Anime"
+    ],
+    "price": 19.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2111190/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2111190/library_hero.jpg",
+    "description": "Acción anime noventosa frenética donde tenés 10 segundos de vida y cada baja recarga el reloj."
+  },
+  {
+    "id": 570,
+    "slug": "i-am-your-beast",
+    "title": "I Am Your Beast",
+    "genre": [
+      "FPS",
+      "Acción",
+      "Indie"
+    ],
+    "price": 12.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1876590/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1876590/library_hero.jpg",
+    "description": "Micro-niveles de acción frenética de venganza en bosques con estética cómic."
+  },
+  {
+    "id": 571,
+    "slug": "echo-point-nova",
+    "title": "ECHO POINT NOVA",
+    "genre": [
+      "FPS",
+      "Mundo Abierto",
+      "Indie"
+    ],
+    "price": 24.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1836730/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1836730/library_hero.jpg",
+    "description": "Hoverboard, gancho y tiroteos acrobáticos libres en islas flotantes."
+  },
+  {
+    "id": 572,
+    "slug": "anger-foot",
+    "title": "Anger Foot",
+    "genre": [
+      "FPS",
+      "Acción",
+      "Indie"
+    ],
+    "price": 19.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1978590/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1978590/library_hero.jpg",
+    "description": "Pateá puertas y enemigos al ritmo de música electrónica en Ciudad Mierda."
+  },
+  {
+    "id": 573,
+    "slug": "selaco",
+    "title": "SELACO",
+    "genre": [
+      "FPS",
+      "Ciencia Ficción",
+      "Indie"
+    ],
+    "price": 16.74,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1592280/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1592280/library_hero.jpg",
+    "description": "Boomer shooter de acción intensa inspirado en F.E.A.R. con IA táctica sobresaliente."
+  },
+  {
+    "id": 574,
+    "slug": "trepang2",
+    "title": "Trepang2",
+    "genre": [
+      "FPS",
+      "Acción",
+      "Ciencia Ficción"
+    ],
+    "price": 29.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1164940/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1164940/library_hero.jpg",
+    "description": "Tiroteos cinematográficos con cámara lenta e invisibilidad al estilo F.E.A.R."
+  },
+  {
+    "id": 575,
+    "slug": "assetto-corsa-evo",
+    "title": "Assetto Corsa EVO",
+    "genre": [
+      "Carreras",
+      "Simulación"
+    ],
+    "price": 39.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3058630/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3058630/library_hero.jpg",
+    "description": "La nueva evolución de Assetto Corsa con física avanzada y mundo abierto en Eifel."
+  },
+  {
+    "id": 576,
+    "slug": "test-drive-unlimited-solar-crown",
+    "title": "Test Drive Unlimited Solar Crown",
+    "genre": [
+      "Carreras",
+      "Mundo Abierto",
+      "Multijugador"
+    ],
+    "price": 49.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1249970/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1249970/library_hero.jpg",
+    "description": "Explorá la isla de Hong Kong a escala real en superdeportivos de lujo."
+  },
+  {
+    "id": 577,
+    "slug": "tokyo-xtreme-racer",
+    "title": "Tokyo Xtreme Racer",
+    "genre": [
+      "Carreras",
+      "Acción"
+    ],
+    "price": 49.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2634950/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2634950/library_hero.jpg",
+    "description": "El legendario regreso de los duelos nocturnos en las autopistas de Tokio."
+  },
+  {
+    "id": 578,
+    "slug": "jdm-japanese-drift-master",
+    "title": "JDM: Japanese Drift Master",
+    "genre": [
+      "Carreras",
+      "Mundo Abierto",
+      "Simulación"
+    ],
+    "price": 12.24,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1153410/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1153410/library_hero.jpg",
+    "description": "Derrapes por pasos de montaña japoneses con historia en formato manga."
+  },
+  {
+    "id": 579,
+    "slug": "le-mans-ultimate",
+    "title": "Le Mans Ultimate",
+    "genre": [
+      "Carreras",
+      "Simulación",
+      "Deportes"
+    ],
+    "price": 39.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2399420/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2399420/library_hero.jpg",
+    "description": "Simulador oficial del Campeonato Mundial de Resistencia y las 24 Horas de Le Mans."
+  },
+  {
+    "id": 580,
+    "slug": "wreckfest-2",
+    "title": "Wreckfest 2",
+    "genre": [
+      "Carreras",
+      "Acción",
+      "Simulación"
+    ],
+    "price": 34.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1203190/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1203190/library_hero.jpg",
+    "description": "Carreras de demolición con física de choques y deformación de metales de última generación."
+  },
+  {
+    "id": 581,
+    "slug": "topspin-2k25",
+    "title": "TopSpin 2K25",
+    "genre": [
+      "Deportes",
+      "Simulación"
+    ],
+    "price": 19.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1785650/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1785650/library_hero.jpg",
+    "description": "Tenis oficial con los cuatro Grand Slams, leyendas del circuito y juego online."
+  },
+  {
+    "id": 582,
+    "slug": "undisputed",
+    "title": "Undisputed",
+    "genre": [
+      "Deportes",
+      "Lucha",
+      "Simulación"
+    ],
+    "price": 49.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1451190/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1451190/library_hero.jpg",
+    "description": "Simulador de boxeo realista con más de 70 boxeadores licenciados y juego de pies táctico."
+  },
+  {
+    "id": 583,
+    "slug": "wwe-2k25",
+    "title": "WWE 2K25",
+    "genre": [
+      "Deportes",
+      "Lucha",
+      "Simulación"
+    ],
+    "price": 59.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2878960/header.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2878960/library_hero.jpg",
+    "description": "Lucha libre oficial con Showcase de The Bloodline y modos de creación profundos."
+  },
+  {
+    "id": 584,
+    "slug": "madden-nfl-25",
+    "title": "Madden NFL 25",
+    "genre": [
+      "Deportes",
+      "Simulación"
+    ],
+    "price": 69.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2582560/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2582560/library_hero.jpg",
+    "description": "Fútbol americano oficial con física BOOM Tech y modo Franquicia."
+  },
+  {
+    "id": 585,
+    "slug": "rematch",
+    "title": "REMATCH",
+    "genre": [
+      "Deportes",
+      "Multijugador",
+      "Acción"
+    ],
+    "price": 15.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2138720/header.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2138720/library_hero.jpg",
+    "description": "Fútbol arcade 5v5 en tercera persona de los creadores de Sifu, controlando a un solo jugador."
+  },
+  {
+    "id": 586,
+    "slug": "sonic-x-shadow-generations",
+    "title": "Sonic X Shadow Generations",
+    "genre": [
+      "Plataformas",
+      "Acción",
+      "Aventura"
+    ],
+    "price": 12.49,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2513280/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2513280/library_hero.jpg",
+    "description": "Incluye una nueva campaña completa protagonizada por Shadow con poderes Doom."
+  },
+  {
+    "id": 587,
+    "slug": "epic-mickey-rebrushed",
+    "title": "Epic Mickey: Rebrushed",
+    "genre": [
+      "Plataformas",
+      "Aventura"
+    ],
+    "price": 39.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1522160/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1522160/library_hero.jpg",
+    "description": "Remake del clásico de Warren Spector pintando y borrando el Páramo con Mickey."
+  },
+  {
+    "id": 588,
+    "slug": "penny-s-big-breakaway",
+    "title": "Penny's Big Breakaway",
+    "genre": [
+      "Plataformas",
+      "Indie",
+      "Aventura"
+    ],
+    "price": 9.89,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1955230/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1955230/library_hero.jpg",
+    "description": "Plataformas 3D colorido y veloz de los creadores de Sonic Mania usando un yoyó acrobático."
+  },
+  {
+    "id": 589,
+    "slug": "bo-path-of-the-teal-lotus",
+    "title": "Bo: Path of the Teal Lotus",
+    "genre": [
+      "Metroidvania",
+      "Plataformas",
+      "Indie"
+    ],
+    "price": 19.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1614440/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1614440/library_hero.jpg",
+    "description": "Metroidvania aéreo dibujado a mano inspirado en el folclore japonés."
+  },
+  {
+    "id": 590,
+    "slug": "ender-magnolia-bloom-in-the-mist",
+    "title": "ENDER MAGNOLIA: Bloom in the Mist",
+    "genre": [
+      "Metroidvania",
+      "Fantasía Oscura",
+      "Indie"
+    ],
+    "price": 24.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2725260/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2725260/library_hero.jpg",
+    "description": "Secuela de Ender Lilies ambientada décadas después en la tierra mágica de los Humos."
+  },
+  {
+    "id": 591,
+    "slug": "crypt-custodian",
+    "title": "Crypt Custodian",
+    "genre": [
+      "Metroidvania",
+      "Aventura",
+      "Indie"
+    ],
+    "price": 19.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2394650/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2394650/library_hero.jpg",
+    "description": "Encarná a un gato travieso condenado a barrer el más allá en un metroidvania encantador."
+  },
+  {
+    "id": 592,
+    "slug": "gestalt-steam-cinder",
+    "title": "Gestalt: Steam & Cinder",
+    "genre": [
+      "Metroidvania",
+      "Action RPG",
+      "Indie"
+    ],
+    "price": 19.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1231990/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1231990/library_hero.jpg",
+    "description": "Metroidvania steampunk en pixel art con combate de espada y pistola."
+  },
+  {
+    "id": 593,
+    "slug": "minishoot-adventures",
+    "title": "Minishoot' Adventures",
+    "genre": [
+      "Aventura",
+      "Indie",
+      "Acción"
+    ],
+    "price": 14.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1634860/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1634860/library_hero.jpg",
+    "description": "Mezcla deliciosa de aventura estilo Zelda clásico con twin-stick shooter."
+  },
+  {
+    "id": 594,
+    "slug": "another-crab-s-treasure",
+    "title": "Another Crab's Treasure",
+    "genre": [
+      "Souls",
+      "Aventura",
+      "Indie"
+    ],
+    "price": 29.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1887840/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1887840/library_hero.jpg",
+    "description": "Souls-like colorido bajo el mar usando basura del océano como caparazones con poderes."
+  },
+  {
+    "id": 595,
+    "slug": "mandragora-whispers-of-the-witch-tree",
+    "title": "Mandragora: Whispers of the Witch Tree",
+    "genre": [
+      "Action RPG",
+      "Metroidvania",
+      "Fantasía Oscura"
+    ],
+    "price": 39.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1721060/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1721060/library_hero.jpg",
+    "description": "Action RPG 2.5D de fantasía oscura con estética pictórica y árboles de talentos profundos."
+  },
+  {
+    "id": 596,
+    "slug": "eternal-strands",
+    "title": "Eternal Strands",
+    "genre": [
+      "Action RPG",
+      "Aventura",
+      "Fantasía"
+    ],
+    "price": 29.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1491410/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1491410/library_hero.jpg",
+    "description": "Escalá colosos y combiná magia elemental física en un mundo reactivo."
+  },
+  {
+    "id": 597,
+    "slug": "atlas-fallen-reign-of-sand",
+    "title": "Atlas Fallen: Reign of Sand",
+    "genre": [
+      "Action RPG",
+      "Mundo Abierto",
+      "Fantasía"
+    ],
+    "price": 7.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1230530/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1230530/library_hero.jpg",
+    "description": "Deslizate sobre arenas mágicas cazando bestias legendarias solo o en cooperativo."
+  },
+  {
+    "id": 598,
+    "slug": "immortals-of-aveum",
+    "title": "Immortals of Aveum",
+    "genre": [
+      "FPS",
+      "Fantasía",
+      "Acción"
+    ],
+    "price": 5.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2009100/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2009100/library_hero.jpg",
+    "description": "Shooter de magia en primera persona lanzando hechizos combinados."
+  },
+  {
+    "id": 599,
+    "slug": "robocop-unfinished-business",
+    "title": "Robocop Unfinished Business",
+    "genre": [
+      "FPS",
+      "Acción"
+    ],
+    "price": 9.59,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3527760/header.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3527760/library_hero.jpg",
+    "description": "Aventura independiente de RoboCop ascendiendo la OmniTower tomada por mercenarios."
+  },
+  {
+    "id": 600,
+    "slug": "terminator-resistance",
+    "title": "Terminator: Resistance",
+    "genre": [
+      "FPS",
+      "Ciencia Ficción",
+      "Acción"
+    ],
+    "price": 39.99,
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/954740/capsule_616x353.jpg",
+    "banner": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/954740/library_hero.jpg",
+    "description": "Luchá en la Guerra del Futuro contra Skynet en un tributo fiel a las dos primeras películas."
   }
 ]

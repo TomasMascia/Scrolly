@@ -21,15 +21,74 @@ html,
 body {
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   background-color: var(--bg-base);
+  background-image: radial-gradient(
+    ellipse 85% 45% at 50% 0%,
+    rgba(255, 255, 255, 0.028),
+    transparent 70%
+  );
   color: var(--text-primary);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: clip;
   min-height: 100%;
+}
+
+/* Ocultar scrollbar en tiras horizontales de pills/pestañas móviles */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 ::selection {
   background: rgba(255, 255, 255, 0.18);
   color: #ffffff;
+}
+
+/* Movimiento sutil cinematográfico para el Hero */
+@keyframes scrolly-kenburns {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes scrolly-hero-progress {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes scrolly-fade-up {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-kenburns {
+  animation: scrolly-kenburns 12s ease-out forwards;
+}
+
+.animate-hero-progress {
+  transform-origin: left center;
+  animation: scrolly-hero-progress 8s linear forwards;
+}
+
+.animate-fade-up {
+  animation: scrolly-fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 /* Scrollbar sutil y minimalista */

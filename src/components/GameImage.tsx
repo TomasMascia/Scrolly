@@ -1,16 +1,26 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { memo, useEffect, useState } from "react";
 import { Gamepad2 } from "lucide-react";
 
 interface GameImageProps {
   src: string;
   alt: string;
   className?: string;
+  priority?: boolean;
 }
 
-export function GameImage({ src, alt, className = "" }: GameImageProps) {
+export const GameImage = memo(function GameImage({
+  src,
+  alt,
+  className = "",
+  priority = false,
+}: GameImageProps) {
   const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
 
   if (!src || failed) {
     return (
@@ -27,9 +37,11 @@ export function GameImage({ src, alt, className = "" }: GameImageProps) {
     <img
       src={src}
       alt={alt}
-      loading="lazy"
+      loading={priority ? "eager" : "lazy"}
+      fetchPriority={priority ? "high" : "auto"}
+      decoding="async"
       onError={() => setFailed(true)}
       className={className}
     />
   );
-}
+});
