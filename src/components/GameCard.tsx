@@ -31,6 +31,7 @@ export const GameCard = memo(function GameCard({
             <GameImage
               src={game.image}
               alt={game.title}
+              fallbackSlug={game.slug}
               className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.045]"
             />
             {/* Brillo superior sutil + viñeta elegante al pasar el mouse */}

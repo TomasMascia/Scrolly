@@ -2,12 +2,18 @@
 
 import React, { use, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Pin, Sparkles, Star, Heart, UserPlus, UserCheck } from "lucide-react";
+import { ArrowLeft, Pin, Sparkles, Star, UserPlus, UserCheck } from "lucide-react";
 import { useScrolly } from "@/context/ScrollyContext";
 import type { PublicProfileBundle } from "@/types/scrolly";
 import { GameCard } from "@/components/GameCard";
 import { GameImage } from "@/components/GameImage";
+import { ReviewCard, ReviewSourceTag } from "@/components/ReviewCard";
 import { FollowListModal } from "@/components/FollowListModal";
+import {
+  LinkedAccountsBadges,
+  SteamProfileReviewsGrid,
+  useSteamProfileReviews,
+} from "@/components/LinkedAccountsModal";
 
 export default function PublicProfilePage({
   params,
@@ -22,9 +28,6 @@ export default function PublicProfilePage({
     isAuthenticated,
     isFollowing,
     toggleFollow,
-    getReviewLikeCount,
-    hasLikedReview,
-    toggleReviewLike,
   } = useScrolly();
 
   const [bundle, setBundle] = useState<PublicProfileBundle | null>(null);
@@ -33,6 +36,10 @@ export default function PublicProfilePage({
   const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null);
   const [followModalTab, setFollowModalTab] = useState<"followers" | "following" | null>(null);
   const [followersDelta, setFollowersDelta] = useState(0);
+
+  const { steamReviews, steamReviewsLoading } = useSteamProfileReviews(
+    bundle?.profile.steamId ?? null
+  );
 
   useEffect(() => {
     let active = true;
@@ -99,11 +106,7 @@ export default function PublicProfilePage({
   const isMe = me?.id === profile.id;
   const followingThisUser = isFollowing(profile.id);
   const displayedFollowers = Math.max(0, bundle.followersCount + followersDelta);
-
-  const avgScore =
-    reviews.length > 0
-      ? Math.round((reviews.reduce((a, b) => a + b.rating, 0) / reviews.length) * 10) / 10
-      : 0;
+  const totalDisplayedReviews = reviews.length + steamReviews.length;
 
   const activeGroupGames = (activeGroup?.gameIds ?? [])
     .map((id) => getGameById(id))
@@ -203,6 +206,8 @@ export default function PublicProfilePage({
             </p>
           )}
 
+          <LinkedAccountsBadges profile={profile} />
+
           {/* Seguidores, Seguidos y métricas */}
           <div className="mt-5 flex flex-wrap items-center gap-6 text-xs text-[#8e8e93]">
             <button
@@ -230,14 +235,8 @@ export default function PublicProfilePage({
               <strong className="text-white font-medium">{groups.length}</strong> grupos públicos
             </span>
             <span>
-              <strong className="text-white font-medium">{reviews.length}</strong> reseñas
+              <strong className="text-white font-medium">{totalDisplayedReviews}</strong> reseñas
             </span>
-            {avgScore > 0 && (
-              <span className="inline-flex items-center gap-1">
-                <Star className="w-3.5 h-3.5 text-[#f5c518] fill-[#f5c518]" />
-                <strong className="text-white font-medium">{avgScore.toFixed(1)}</strong> promedio
-              </span>
-            )}
           </div>
         </div>
       </div>
@@ -249,7 +248,7 @@ export default function PublicProfilePage({
             [
               { id: "vitrina", label: "Vitrina" },
               { id: "grupos", label: `Grupos (${groups.length})` },
-              { id: "resenas", label: `Reseñas (${reviews.length})` },
+              { id: "resenas", label: `Reseñas (${totalDisplayedReviews})` },
             ] as const
           ).map((t) => (
             <button
@@ -334,8 +333,10 @@ export default function PublicProfilePage({
                           </Link>
                         )}
                         <div className="p-4 space-y-1.5">
-                          {rev.title && (
-                            <p className="text-xs font-medium text-[#d4d4d8]">{rev.title}</p>
+                          {rev.source && rev.source !== "scrolly" && (
+                            <div className="flex items-center gap-1.5">
+                              <ReviewSourceTag source={rev.source} />
+                            </div>
                           )}
                           <p className="text-xs text-[#9e9ea4] leading-relaxed">{rev.body}</p>
                         </div>
@@ -390,72 +391,49 @@ export default function PublicProfilePage({
           </section>
         )}
 
-        {/* Reseñas */}
+        {/* Reseñas (Scrolly + Steam separadas) */}
         {activeTab === "resenas" && (
-          <section className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
-            {reviews.map((rev) => {
-              const game = getGameById(rev.gameId);
-              const liked = hasLikedReview(rev.id);
-              return (
-                <article
-                  key={rev.id}
-                  className="rounded-xl border border-white/[0.07] bg-[#181818] overflow-hidden flex flex-col justify-between transition-colors hover:border-white/15"
-                >
-                  <div>
-                    {game && (
-                      <Link
-                        href={`/juego/${game.slug}`}
-                        className="group flex items-center gap-4 p-4 border-b border-white/[0.06] bg-[#151515]"
-                      >
-                        <div className="w-24 aspect-video rounded overflow-hidden bg-[#121212] shrink-0">
-                          <GameImage
-                            src={game.image}
-                            alt={game.title}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                          />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <h3 className="text-sm font-medium text-white group-hover:underline underline-offset-4 truncate">
-                            {game.title}
-                          </h3>
-                          <p className="text-[11px] text-[#7a7a80] mt-0.5 truncate">
-                            {game.genre.join(" · ")}
-                          </p>
-                        </div>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-black/60 border border-white/10 px-2.5 py-1 text-xs font-semibold text-white tabular-nums shrink-0">
-                          <Star className="w-3.5 h-3.5 text-[#f5c518] fill-[#f5c518]" />
-                          {rev.rating}
-                          <span className="text-[#7a7a80] font-normal">/10</span>
-                        </span>
-                      </Link>
-                    )}
-                    <div className="p-5 space-y-2">
-                      {rev.title && (
-                        <p className="text-sm font-medium text-[#f2f2f2]">{rev.title}</p>
-                      )}
-                      <p className="text-sm text-[#a8a8b0] leading-relaxed whitespace-pre-line">
-                        {rev.body}
+          <section className="mt-8 space-y-8">
+            {reviews.length === 0 && steamReviews.length === 0 && !steamReviewsLoading ? (
+              <p className="py-16 text-center text-xs text-[#7a7a80]">
+                Este usuario todavía no publicó reseñas.
+              </p>
+            ) : (
+              <>
+                {reviews.length > 0 && (
+                  <div className="space-y-4">
+                    {steamReviews.length > 0 && (
+                      <p className="text-[11px] uppercase tracking-[0.2em] text-[#7a7a80]">
+                        En Scrolly ({reviews.length})
                       </p>
+                    )}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      {reviews.map((rev) => (
+                        <ReviewCard
+                          key={rev.id}
+                          review={rev}
+                          game={getGameById(rev.gameId)}
+                          showAuthor={false}
+                        />
+                      ))}
                     </div>
                   </div>
-                  <div className="px-5 py-3 border-t border-white/[0.05] flex items-center justify-between text-xs text-[#7a7a80]">
-                    <span>{new Date(rev.createdAt).toLocaleDateString("es-AR")}</span>
-                    <button
-                      type="button"
-                      onClick={() => toggleReviewLike(rev.id)}
-                      className={`inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full border transition-colors cursor-pointer ${
-                        liked
-                          ? "border-rose-400/40 bg-rose-500/15 text-rose-300"
-                          : "border-white/10 text-[#8e8e93] hover:text-white"
-                      }`}
-                    >
-                      <Heart className={`w-3 h-3 ${liked ? "fill-rose-400 text-rose-400" : ""}`} />
-                      <span className="tabular-nums">{getReviewLikeCount(rev.id)}</span>
-                    </button>
+                )}
+
+                {steamReviewsLoading && (
+                  <p className="text-xs text-[#7a7a80]">Cargando reseñas de Steam...</p>
+                )}
+
+                {steamReviews.length > 0 && (
+                  <div className="space-y-4">
+                    <p className="text-[11px] uppercase tracking-[0.2em] text-sky-300/80">
+                      De su cuenta de Steam ({steamReviews.length})
+                    </p>
+                    <SteamProfileReviewsGrid reviews={steamReviews} />
                   </div>
-                </article>
-              );
-            })}
+                )}
+              </>
+            )}
           </section>
         )}
       </div>

@@ -17,18 +17,31 @@ import {
   Play,
   Sparkles,
   Tag,
+  ThumbsDown,
+  ThumbsUp,
   X,
 } from "lucide-react";
 import { useScrolly } from "@/context/ScrollyContext";
 import { getYouTubeEmbedUrl } from "@/lib/catalog";
+import { extractSteamAppId, extractYouTubeId, formatCompactCount } from "@/lib/gameUtils";
 import { getGameSagaInfo, getSimilarGames } from "@/lib/recommendations";
 import { GameCard } from "@/components/GameCard";
 import { GameImage } from "@/components/GameImage";
+import { ReviewLikeButton, ReviewSourceTag } from "@/components/ReviewCard";
+import { PlatformIcon, type PlatformBrand } from "@/components/PlatformIcon";
 import { ScrollyGameCase, ScrollyGameCaseSkeleton } from "@/components/ScrollyGameCase";
+import {
+  CircleActivityCard,
+  StorePricesSection,
+  SystemRequirementsSection,
+  type StorePriceEntry,
+  type SystemRequirementsData,
+} from "@/components/GameExtrasSections";
 import { StarRatingBadge, StarRatingSelector } from "@/components/RatingStar";
 import { GroupPickerModal } from "@/components/GroupPickerModal";
 
 interface ExternalPlatformInfo {
+  usdToArsRate?: number;
   steam: {
     appId: number | null;
     ratingPercent: number | null;
@@ -37,8 +50,11 @@ interface ExternalPlatformInfo {
     ratingCount: number;
     storeUrl: string | null;
     isFree: boolean;
+    priceUsd?: number | null;
     priceFormatted: string | null;
     initialPriceFormatted: string | null;
+    priceArs?: number | null;
+    priceArsFormatted?: string | null;
     discountPercent: number;
   } | null;
   playstation: {
@@ -47,6 +63,13 @@ interface ExternalPlatformInfo {
     ratingCount: number;
     platforms: string[];
     storeUrl: string;
+    isFree?: boolean;
+    priceUsd?: number | null;
+    priceFormatted?: string | null;
+    initialPriceFormatted?: string | null;
+    priceArs?: number | null;
+    priceArsFormatted?: string | null;
+    discountPercent?: number;
   } | null;
   xbox: {
     productId: string;
@@ -55,11 +78,55 @@ interface ExternalPlatformInfo {
     ratingOutOf10: number | null;
     ratingCount: number;
     storeUrl: string;
+    isFree?: boolean;
+    priceArs?: number | null;
+    priceArsFormatted?: string | null;
+    initialPriceArsFormatted?: string | null;
+    priceUsd?: number | null;
+    priceUsdFormatted?: string | null;
+    discountPercent?: number;
+  } | null;
+  epic?: {
+    title: string;
+    ratingOutOf5?: number | null;
+    isFree: boolean;
+    priceUsd?: number | null;
+    priceFormatted: string | null;
+    initialPriceFormatted: string | null;
+    priceArs?: number | null;
+    priceArsFormatted?: string | null;
+    discountPercent: number;
+    storeUrl: string;
   } | null;
   metacritic: {
     score: number;
     url: string | null;
   } | null;
+  systemRequirements?: SystemRequirementsData | null;
+  externalReviews?: {
+    steam: Array<{
+      id: string;
+      platform: "steam" | "xbox";
+      author: string;
+      recommended: boolean | null;
+      ratingOutOf5: number | null;
+      hoursPlayed: number | null;
+      body: string;
+      helpfulCount: number;
+      createdAt: string;
+    }>;
+    xbox: Array<{
+      id: string;
+      platform: "steam" | "xbox";
+      author: string;
+      recommended: boolean | null;
+      ratingOutOf5: number | null;
+      hoursPlayed: number | null;
+      body: string;
+      helpfulCount: number;
+      createdAt: string;
+    }>;
+  };
   metadata: {
     developers: string[];
     publishers: string[];
@@ -77,24 +144,6 @@ interface ExternalPlatformInfo {
 
 const EXTERNAL_GAME_CACHE = new Map<string, ExternalPlatformInfo>();
 
-function extractYouTubeId(embedUrl?: string | null): string | null {
-  if (!embedUrl) return null;
-  const m = embedUrl.match(/\/embed\/([A-Za-z0-9_-]{6,})/);
-  return m?.[1] ?? null;
-}
-
-function extractSteamAppId(url?: string | null): string {
-  if (!url) return "";
-  const match = url.match(/\/steam\/apps\/(\d+)\//i);
-  return match?.[1] ?? "";
-}
-
-function formatCompactCount(n: number): string {
-  if (n >= 1000000) return `${(n / 1000000).toFixed(1)}M`;
-  if (n >= 1000) return `${(n / 1000).toFixed(1)}k`;
-  return String(n);
-}
-
 export default function JuegoDetailPage({
   params,
 }: {
@@ -111,9 +160,8 @@ export default function JuegoDetailPage({
     upsertReview,
     deleteReview,
     toggleFeaturedGame,
-    getReviewLikeCount,
-    hasLikedReview,
-    toggleReviewLike,
+    isFollowing,
+    isFollower,
   } = useScrolly();
 
   const game = getGameBySlug(slug);
@@ -124,8 +172,137 @@ export default function JuegoDetailPage({
   const [extLoading, setExtLoading] = useState(() => !EXTERNAL_GAME_CACHE.has(slug));
   const [lightboxShot, setLightboxShot] = useState<string | null>(null);
   const [trailerPlaying, setTrailerPlaying] = useState(false);
+  const [extReviewTab, setExtReviewTab] = useState<"steam" | "xbox">("steam");
   const [coverIdx, setCoverIdx] = useState(0);
   const [coverExhausted, setCoverExhausted] = useState(false);
+
+  const storePriceEntries = useMemo<StorePriceEntry[]>(() => {
+    if (!extInfo) return [];
+    const list: StorePriceEntry[] = [];
+
+    if (
+      extInfo.steam &&
+      (extInfo.steam.isFree || extInfo.steam.priceFormatted || extInfo.steam.priceArsFormatted)
+    ) {
+      list.push({
+        id: "steam",
+        name: "Steam",
+        isFree: extInfo.steam.isFree,
+        usdFormatted: extInfo.steam.priceFormatted,
+        arsFormatted: extInfo.steam.priceArsFormatted ?? null,
+        initialFormatted: extInfo.steam.initialPriceFormatted,
+        discountPercent: extInfo.steam.discountPercent ?? 0,
+        storeUrl: extInfo.steam.storeUrl,
+      });
+    }
+
+    if (
+      extInfo.xbox &&
+      (extInfo.xbox.isFree || extInfo.xbox.priceArsFormatted)
+    ) {
+      list.push({
+        id: "xbox",
+        name: "Xbox Store",
+        isFree: Boolean(extInfo.xbox.isFree),
+        usdFormatted: extInfo.xbox.priceUsdFormatted ?? null,
+        arsFormatted: extInfo.xbox.priceArsFormatted ?? null,
+        initialFormatted: extInfo.xbox.initialPriceArsFormatted ?? null,
+        discountPercent: extInfo.xbox.discountPercent ?? 0,
+        storeUrl: extInfo.xbox.storeUrl,
+      });
+    }
+
+    if (
+      extInfo.playstation &&
+      (extInfo.playstation.isFree ||
+        extInfo.playstation.priceFormatted ||
+        extInfo.playstation.priceArsFormatted)
+    ) {
+      list.push({
+        id: "playstation",
+        name: "PlayStation Store",
+        isFree: Boolean(extInfo.playstation.isFree),
+        usdFormatted: extInfo.playstation.priceFormatted ?? null,
+        arsFormatted: extInfo.playstation.priceArsFormatted ?? null,
+        initialFormatted: extInfo.playstation.initialPriceFormatted ?? null,
+        discountPercent: extInfo.playstation.discountPercent ?? 0,
+        storeUrl: extInfo.playstation.storeUrl,
+      });
+    }
+
+    if (
+      extInfo.epic &&
+      (extInfo.epic.isFree || extInfo.epic.priceFormatted || extInfo.epic.priceArsFormatted)
+    ) {
+      list.push({
+        id: "epic",
+        name: "Epic Games",
+        isFree: extInfo.epic.isFree,
+        usdFormatted: extInfo.epic.priceFormatted,
+        arsFormatted: extInfo.epic.priceArsFormatted ?? null,
+        initialFormatted: extInfo.epic.initialPriceFormatted,
+        discountPercent: extInfo.epic.discountPercent ?? 0,
+        storeUrl: extInfo.epic.storeUrl,
+      });
+    }
+
+    return list;
+  }, [extInfo]);
+
+  // Símbolos monocromáticos blancos de plataformas y launchers disponibles (para el título y ficha técnica)
+  const platformBadges = useMemo<
+    Array<{ brand: PlatformBrand; label: string; shortLabel: string; url?: string | null }>
+  >(() => {
+    if (!extInfo) return [];
+    const list: Array<{
+      brand: PlatformBrand;
+      label: string;
+      shortLabel: string;
+      url?: string | null;
+    }> = [];
+    const plats = extInfo.metadata?.platforms ?? [];
+    const hasWin = plats.some((p) => /windows|pc/i.test(p));
+    const hasMac = plats.some((p) => /mac/i.test(p));
+    const hasLinux = plats.some((p) => /linux|steamos/i.test(p));
+    const psModels = plats.filter((p) => /^PS/i.test(p));
+
+    if (hasWin) list.push({ brand: "windows", label: "Windows (PC)", shortLabel: "Windows" });
+    if (hasMac) list.push({ brand: "apple", label: "macOS", shortLabel: "macOS" });
+    if (hasLinux) list.push({ brand: "linux", label: "SteamOS / Linux", shortLabel: "Linux" });
+    if (extInfo.steam) {
+      list.push({
+        brand: "steam",
+        label: "Steam",
+        shortLabel: "Steam",
+        url: extInfo.steam.storeUrl,
+      });
+    }
+    if (extInfo.playstation || psModels.length > 0 || plats.some((p) => /playstation/i.test(p))) {
+      list.push({
+        brand: "playstation",
+        label: psModels.length > 0 ? `PlayStation (${psModels.join(" · ")})` : "PlayStation",
+        shortLabel: psModels.length > 0 ? psModels.join(" · ") : "PlayStation",
+        url: extInfo.playstation?.storeUrl,
+      });
+    }
+    if (extInfo.xbox || plats.some((p) => /xbox/i.test(p))) {
+      list.push({
+        brand: "xbox",
+        label: "Xbox",
+        shortLabel: "Xbox",
+        url: extInfo.xbox?.storeUrl,
+      });
+    }
+    if (extInfo.epic) {
+      list.push({
+        brand: "epic",
+        label: "Epic Games",
+        shortLabel: "Epic Games",
+        url: extInfo.epic.storeUrl,
+      });
+    }
+    return list;
+  }, [extInfo]);
 
   // Solo portadas verticales oficiales desde APIs externas (Steam 600x900, Xbox Poster, PlayStation)
   const apiCoverCandidates = useMemo(() => {
@@ -177,16 +354,14 @@ export default function JuegoDetailPage({
   }, [game, games, sagaInfo]);
 
   const [rating, setRating] = useState<number>(myReview?.rating ?? 0);
-  const [reviewTitle, setReviewTitle] = useState<string>(myReview?.title ?? "");
   const [reviewBody, setReviewBody] = useState<string>(myReview?.body ?? "");
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState("");
 
   useEffect(() => {
     setRating(myReview?.rating ?? 0);
-    setReviewTitle(myReview?.title ?? "");
     setReviewBody(myReview?.body ?? "");
-  }, [myReview?.id, myReview?.rating, myReview?.title, myReview?.body]);
+  }, [myReview?.id, myReview?.rating, myReview?.body]);
 
   // Consultar calificaciones e info multiplataforma (con caché cliente instantánea)
   useEffect(() => {
@@ -282,7 +457,7 @@ export default function JuegoDetailPage({
     if (!reviewBody.trim()) return;
     setSubmitting(true);
     setFeedback("");
-    const res = await upsertReview(game.id, rating, reviewTitle, reviewBody);
+    const res = await upsertReview(game.id, rating, "", reviewBody);
     setSubmitting(false);
     if (res.error) {
       setFeedback(res.error);
@@ -298,6 +473,7 @@ export default function JuegoDetailPage({
         <GameImage
           src={game.banner || game.image}
           alt={game.title}
+          fallbackSlug={game.slug}
           priority
           className="w-full h-full object-cover"
         />
@@ -360,6 +536,9 @@ export default function JuegoDetailPage({
                         ratingCount: extInfo.xbox.ratingCount,
                       }
                     : null,
+                  epic: extInfo?.epic?.ratingOutOf5
+                    ? { ratingOutOf5: extInfo.epic.ratingOutOf5 }
+                    : null,
                   metacritic: extInfo?.metacritic
                     ? { score: extInfo.metacritic.score }
                     : null,
@@ -395,8 +574,8 @@ export default function JuegoDetailPage({
               ))}
               {extInfo?.steam?.priceFormatted ? (
                 <span className="inline-flex items-center gap-1.5 text-[11px] px-2.5 py-0.5 rounded-full bg-white/[0.07] text-[#e4e4e7]">
-                  <Tag className="w-3 h-3 text-[#8e8e93]" />
-                  Steam {extInfo.steam.priceFormatted}
+                  <PlatformIcon brand="steam" className="w-3 h-3 text-white" />
+                  <span>{extInfo.steam.priceFormatted}</span>
                   {extInfo.steam.discountPercent > 0 && (
                     <span className="text-emerald-400 font-medium">
                       -{extInfo.steam.discountPercent}%
@@ -414,9 +593,35 @@ export default function JuegoDetailPage({
               )}
             </div>
 
-            <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white">
-              {game.title}
-            </h1>
+            <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2">
+              <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white">
+                {game.title}
+              </h1>
+              {platformBadges.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                  {platformBadges.map((p) => {
+                    const chipClass =
+                      "w-7 h-7 rounded-lg border border-white/10 bg-white/[0.05] text-white/90 hover:text-white hover:border-white/30 hover:bg-white/[0.1] transition-all flex items-center justify-center";
+                    return p.url ? (
+                      <a
+                        key={p.brand}
+                        href={p.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title={p.label}
+                        className={chipClass}
+                      >
+                        <PlatformIcon brand={p.brand} className="w-3.5 h-3.5" title={p.label} />
+                      </a>
+                    ) : (
+                      <span key={p.brand} title={p.label} className={chipClass}>
+                        <PlatformIcon brand={p.brand} className="w-3.5 h-3.5" title={p.label} />
+                      </span>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
 
             {/* Calificación principal Scrolly */}
             <div className="flex items-center gap-4 pt-1">
@@ -443,237 +648,289 @@ export default function JuegoDetailPage({
               </h2>
               {extLoading && (
                 <span className="text-[11px] text-[#6e6e73]">
-                  Consultando PlayStation, Steam y Xbox...
+                  Consultando PlayStation, Steam, Xbox y Epic...
                 </span>
               )}
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-              {/* Scrolly (Base principal) */}
-              <div className="rounded-xl border border-white/15 bg-[#1a1a1d] p-4 flex flex-col justify-between">
-                <p className="text-[10px] uppercase tracking-[0.18em] text-[#a1a1a6]">
-                  Scrolly · Main
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
+              {/* Scrolly (siempre visible) */}
+              <div className="min-w-0 overflow-hidden rounded-xl border border-white/15 bg-[#1a1a1d] p-4 flex flex-col justify-between">
+                <p className="text-[10px] uppercase tracking-[0.16em] text-[#a1a1a6] truncate">
+                  Scrolly
                 </p>
-                <div className="mt-2 flex items-baseline gap-1">
-                  <Star className="w-4 h-4 text-[#f5c518] fill-[#f5c518] self-center mr-0.5" />
-                  <span className="text-xl font-semibold text-white tabular-nums">
+                <div className="mt-2 flex items-baseline gap-1 min-w-0">
+                  <Star className="w-4 h-4 text-[#f5c518] fill-[#f5c518] self-center mr-0.5 shrink-0" />
+                  <span className="text-xl font-semibold text-white tabular-nums truncate">
                     {game.avgRating > 0 ? game.avgRating.toFixed(1) : "—"}
                   </span>
                   {game.avgRating > 0 && (
-                    <span className="text-[11px] text-[#7a7a80]">/10</span>
+                    <span className="text-[11px] text-[#7a7a80] shrink-0">/10</span>
                   )}
                 </div>
-                <p className="text-[11px] text-[#7a7a80] mt-1">
+                <p className="text-[11px] text-[#7a7a80] mt-1 truncate">
                   {game.reviewCount} {game.reviewCount === 1 ? "reseña" : "reseñas"}
                 </p>
               </div>
 
-              {/* PlayStation */}
-              <div className="rounded-xl border border-white/[0.07] bg-[#171719] p-4 flex flex-col justify-between">
-                <div className="flex items-center justify-between gap-1">
-                  <p className="text-[10px] uppercase tracking-[0.18em] text-[#8e8e93]">
-                    PlayStation
-                  </p>
-                  {extInfo?.playstation?.storeUrl && (
-                    <a
-                      href={extInfo.playstation.storeUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      title="Ver en PlayStation Store"
-                      className="text-[#6e6e73] hover:text-white transition-colors"
-                    >
-                      <ExternalLink className="w-3 h-3" />
-                    </a>
-                  )}
-                </div>
-                {extLoading ? (
-                  <div className="h-7 w-16 rounded bg-white/[0.06] animate-pulse mt-2" />
-                ) : extInfo?.playstation?.ratingOutOf5 ? (
-                  <>
-                    <div className="mt-2 flex items-baseline gap-1">
-                      <Star className="w-3.5 h-3.5 text-sky-400 fill-sky-400 self-center mr-0.5" />
-                      <span className="text-xl font-semibold text-white tabular-nums">
-                        {extInfo.playstation.ratingOutOf5.toFixed(1)}
-                      </span>
-                      <span className="text-[11px] text-[#7a7a80]">/5</span>
-                    </div>
-                    <p className="text-[11px] text-[#8e8e93] mt-1 truncate">
-                      {extInfo.playstation.ratingOutOf10?.toFixed(1)}/10 ·{" "}
-                      {formatCompactCount(extInfo.playstation.ratingCount)} votos
-                    </p>
-                  </>
-                ) : extInfo?.playstation ? (
-                  <>
-                    <p className="mt-2 text-xs font-medium text-[#e4e4e7]">
-                      {extInfo.playstation.platforms.join(" · ") || "PS5"}
-                    </p>
-                    <p className="text-[11px] text-[#7a7a80] mt-1">
-                      En PlayStation Store
-                    </p>
-                  </>
-                ) : (
-                  <p className="mt-2 text-xs text-[#6e6e73]">No disponible</p>
-                )}
-              </div>
+              {/* Mientras consulta las APIs, muestra esqueletos discretos */}
+              {extLoading && (
+                <>
+                  <div className="min-w-0 overflow-hidden rounded-xl border border-white/[0.06] bg-[#171719] p-4 space-y-2.5">
+                    <div className="h-2.5 w-16 rounded bg-white/[0.06] animate-pulse" />
+                    <div className="h-6 w-14 rounded bg-white/[0.06] animate-pulse" />
+                    <div className="h-2.5 w-20 rounded bg-white/[0.04] animate-pulse" />
+                  </div>
+                  <div className="min-w-0 overflow-hidden rounded-xl border border-white/[0.06] bg-[#171719] p-4 space-y-2.5">
+                    <div className="h-2.5 w-14 rounded bg-white/[0.06] animate-pulse" />
+                    <div className="h-6 w-16 rounded bg-white/[0.06] animate-pulse" />
+                    <div className="h-2.5 w-20 rounded bg-white/[0.04] animate-pulse" />
+                  </div>
+                </>
+              )}
 
-              {/* Steam */}
-              <div className="rounded-xl border border-white/[0.07] bg-[#171719] p-4 flex flex-col justify-between">
-                <div className="flex items-center justify-between gap-1">
-                  <p className="text-[10px] uppercase tracking-[0.18em] text-[#8e8e93]">
-                    Steam
+              {/* PlayStation (solo si tiene valoración real /5) */}
+              {!extLoading && extInfo?.playstation?.ratingOutOf5 && (
+                <div className="min-w-0 overflow-hidden rounded-xl border border-white/[0.07] bg-[#171719] p-4 flex flex-col justify-between">
+                  <div className="flex items-center justify-between gap-1.5 min-w-0">
+                    <p className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.16em] text-[#8e8e93] truncate">
+                      <PlatformIcon brand="playstation" className="w-3.5 h-3.5 text-white" />
+                      <span className="truncate">PlayStation</span>
+                    </p>
+                    {extInfo.playstation.storeUrl && (
+                      <a
+                        href={extInfo.playstation.storeUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="Ver en PlayStation Store"
+                        className="text-[#6e6e73] hover:text-white transition-colors shrink-0"
+                      >
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    )}
+                  </div>
+                  <div className="mt-2 flex items-baseline gap-1 min-w-0">
+                    <Star className="w-3.5 h-3.5 text-sky-400 fill-sky-400 self-center mr-0.5 shrink-0" />
+                    <span className="text-xl font-semibold text-white tabular-nums truncate">
+                      {extInfo.playstation.ratingOutOf5.toFixed(1)}
+                    </span>
+                    <span className="text-[11px] text-[#7a7a80] shrink-0">/5</span>
+                  </div>
+                  <p className="text-[11px] text-[#8e8e93] mt-1 truncate">
+                    {extInfo.playstation.ratingOutOf10?.toFixed(1)}/10 ·{" "}
+                    {formatCompactCount(extInfo.playstation.ratingCount)} votos
                   </p>
-                  {extInfo?.steam?.storeUrl && (
-                    <a
-                      href={extInfo.steam.storeUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      title="Ver en Steam"
-                      className="text-[#6e6e73] hover:text-white transition-colors"
-                    >
-                      <ExternalLink className="w-3 h-3" />
-                    </a>
-                  )}
                 </div>
-                {extLoading ? (
-                  <div className="h-7 w-16 rounded bg-white/[0.06] animate-pulse mt-2" />
-                ) : extInfo?.steam?.ratingPercent ? (
-                  <>
-                    <div className="mt-2 flex items-baseline gap-1">
-                      <span className="text-xl font-semibold text-white tabular-nums">
-                        {extInfo.steam.ratingPercent}%
-                      </span>
-                      <span className="text-[11px] text-[#7a7a80]">pos.</span>
-                    </div>
-                    <p className="text-[11px] text-[#8e8e93] mt-1 truncate">
-                      {extInfo.steam.ratingText ||
-                        `${formatCompactCount(extInfo.steam.ratingCount)} votos`}
-                    </p>
-                  </>
-                ) : extInfo?.steam?.ratingCount ? (
-                  <>
-                    <p className="mt-2 text-base font-semibold text-white tabular-nums">
-                      {formatCompactCount(extInfo.steam.ratingCount)}
-                    </p>
-                    <p className="text-[11px] text-[#7a7a80] mt-1">recomendaciones</p>
-                  </>
-                ) : (
-                  <p className="mt-2 text-xs text-[#6e6e73]">Sin datos en Steam</p>
-                )}
-              </div>
+              )}
 
-              {/* Xbox */}
-              <div className="rounded-xl border border-white/[0.07] bg-[#171719] p-4 flex flex-col justify-between">
-                <div className="flex items-center justify-between gap-1">
-                  <p className="text-[10px] uppercase tracking-[0.18em] text-[#8e8e93]">
-                    Xbox
+              {/* Steam (siempre porcentaje positivo real) */}
+              {!extLoading && extInfo?.steam?.ratingPercent && (
+                <div className="min-w-0 overflow-hidden rounded-xl border border-white/[0.07] bg-[#171719] p-4 flex flex-col justify-between">
+                  <div className="flex items-center justify-between gap-1.5 min-w-0">
+                    <p className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.16em] text-[#8e8e93] truncate">
+                      <PlatformIcon brand="steam" className="w-3.5 h-3.5 text-white" />
+                      <span className="truncate">Steam</span>
+                    </p>
+                    {extInfo.steam.storeUrl && (
+                      <a
+                        href={extInfo.steam.storeUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="Ver en Steam"
+                        className="text-[#6e6e73] hover:text-white transition-colors shrink-0"
+                      >
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    )}
+                  </div>
+                  <div className="mt-2 flex items-baseline gap-1 min-w-0">
+                    <span className="text-xl font-semibold text-white tabular-nums truncate">
+                      {extInfo.steam.ratingPercent}%
+                    </span>
+                    <span className="text-[11px] text-[#7a7a80] shrink-0">pos.</span>
+                  </div>
+                  <p className="text-[11px] text-[#8e8e93] mt-1 truncate">
+                    {extInfo.steam.ratingText ||
+                      `${formatCompactCount(extInfo.steam.ratingCount)} reseñas`}
                   </p>
-                  {extInfo?.xbox?.storeUrl && (
-                    <a
-                      href={extInfo.xbox.storeUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      title="Ver en Xbox Store"
-                      className="text-[#6e6e73] hover:text-white transition-colors"
-                    >
-                      <ExternalLink className="w-3 h-3" />
-                    </a>
-                  )}
                 </div>
-                {extLoading ? (
-                  <div className="h-7 w-16 rounded bg-white/[0.06] animate-pulse mt-2" />
-                ) : extInfo?.xbox?.ratingOutOf5 ? (
-                  <>
-                    <div className="mt-2 flex items-baseline gap-1">
-                      <Star className="w-3.5 h-3.5 text-emerald-400 fill-emerald-400 self-center mr-0.5" />
-                      <span className="text-xl font-semibold text-white tabular-nums">
-                        {extInfo.xbox.ratingOutOf5.toFixed(1)}
-                      </span>
-                      <span className="text-[11px] text-[#7a7a80]">/5</span>
-                    </div>
-                    <p className="text-[11px] text-[#8e8e93] mt-1 truncate">
-                      {extInfo.xbox.ratingOutOf10?.toFixed(1)}/10 ·{" "}
-                      {formatCompactCount(extInfo.xbox.ratingCount)} votos
-                    </p>
-                  </>
-                ) : extInfo?.xbox ? (
-                  <>
-                    <p className="mt-2 text-xs font-medium text-[#e4e4e7]">
-                      Xbox Store
-                    </p>
-                    <p className="text-[11px] text-[#7a7a80] mt-1">
-                      Ficha oficial
-                    </p>
-                  </>
-                ) : (
-                  <p className="mt-2 text-xs text-[#6e6e73]">No disponible</p>
-                )}
-              </div>
+              )}
 
-              {/* Metacritic */}
-              <div className="rounded-xl border border-white/[0.07] bg-[#171719] p-4 flex flex-col justify-between">
-                <div className="flex items-center justify-between gap-1">
-                  <p className="text-[10px] uppercase tracking-[0.18em] text-[#8e8e93]">
-                    Metacritic
+              {/* Xbox (solo si tiene valoración real /5) */}
+              {!extLoading && extInfo?.xbox?.ratingOutOf5 && (
+                <div className="min-w-0 overflow-hidden rounded-xl border border-white/[0.07] bg-[#171719] p-4 flex flex-col justify-between">
+                  <div className="flex items-center justify-between gap-1.5 min-w-0">
+                    <p className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.16em] text-[#8e8e93] truncate">
+                      <PlatformIcon brand="xbox" className="w-3.5 h-3.5 text-white" />
+                      <span className="truncate">Xbox</span>
+                    </p>
+                    {extInfo.xbox.storeUrl && (
+                      <a
+                        href={extInfo.xbox.storeUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="Ver en Xbox Store"
+                        className="text-[#6e6e73] hover:text-white transition-colors shrink-0"
+                      >
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    )}
+                  </div>
+                  <div className="mt-2 flex items-baseline gap-1 min-w-0">
+                    <Star className="w-3.5 h-3.5 text-emerald-400 fill-emerald-400 self-center mr-0.5 shrink-0" />
+                    <span className="text-xl font-semibold text-white tabular-nums truncate">
+                      {extInfo.xbox.ratingOutOf5.toFixed(1)}
+                    </span>
+                    <span className="text-[11px] text-[#7a7a80] shrink-0">/5</span>
+                  </div>
+                  <p className="text-[11px] text-[#8e8e93] mt-1 truncate">
+                    {extInfo.xbox.ratingOutOf10?.toFixed(1)}/10 ·{" "}
+                    {formatCompactCount(extInfo.xbox.ratingCount)} votos
                   </p>
-                  {extInfo?.metacritic?.url && (
-                    <a
-                      href={extInfo.metacritic.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      title="Ver en Metacritic"
-                      className="text-[#6e6e73] hover:text-white transition-colors"
-                    >
-                      <ExternalLink className="w-3 h-3" />
-                    </a>
-                  )}
                 </div>
-                {extLoading ? (
-                  <div className="h-7 w-14 rounded bg-white/[0.06] animate-pulse mt-2" />
-                ) : extInfo?.metacritic ? (
-                  <>
-                    <div className="mt-2 flex items-baseline gap-1">
-                      <span className="text-xl font-semibold text-white tabular-nums">
-                        {extInfo.metacritic.score}
-                      </span>
-                      <span className="text-[11px] text-[#7a7a80]">/100</span>
-                    </div>
-                    <p className="text-[11px] text-[#8e8e93] mt-1">Crítica prensa</p>
-                  </>
-                ) : (
-                  <p className="mt-2 text-xs text-[#6e6e73]">Sin puntaje</p>
-                )}
-              </div>
+              )}
+
+              {/* Epic Games (solo si tiene valoración real /5 — el precio va en Precios por tienda) */}
+              {!extLoading && extInfo?.epic?.ratingOutOf5 && (
+                <div className="min-w-0 overflow-hidden rounded-xl border border-white/[0.07] bg-[#171719] p-4 flex flex-col justify-between">
+                  <div className="flex items-center justify-between gap-1.5 min-w-0">
+                    <p className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.16em] text-[#8e8e93] truncate">
+                      <PlatformIcon brand="epic" className="w-3.5 h-3.5 text-white" />
+                      <span className="truncate">Epic Games</span>
+                    </p>
+                    {extInfo.epic.storeUrl && (
+                      <a
+                        href={extInfo.epic.storeUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="Ver en Epic Games Store"
+                        className="text-[#6e6e73] hover:text-white transition-colors shrink-0"
+                      >
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    )}
+                  </div>
+                  <div className="mt-2 flex items-baseline gap-1 min-w-0">
+                    <Star className="w-3.5 h-3.5 text-white fill-white self-center mr-0.5 shrink-0" />
+                    <span className="text-xl font-semibold text-white tabular-nums truncate">
+                      {extInfo.epic.ratingOutOf5.toFixed(1)}
+                    </span>
+                    <span className="text-[11px] text-[#7a7a80] shrink-0">/5</span>
+                  </div>
+                  <p className="text-[11px] text-[#8e8e93] mt-1 truncate">Valoración Epic</p>
+                </div>
+              )}
+
+              {/* Metacritic (solo si tiene puntaje) */}
+              {!extLoading && extInfo?.metacritic && (
+                <div className="min-w-0 overflow-hidden rounded-xl border border-white/[0.07] bg-[#171719] p-4 flex flex-col justify-between">
+                  <div className="flex items-center justify-between gap-1.5 min-w-0">
+                    <p className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.16em] text-[#8e8e93] truncate">
+                      <PlatformIcon brand="metacritic" className="w-3.5 h-3.5 text-white" />
+                      <span className="truncate">Metacritic</span>
+                    </p>
+                    {extInfo.metacritic.url && (
+                      <a
+                        href={extInfo.metacritic.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="Ver en Metacritic"
+                        className="text-[#6e6e73] hover:text-white transition-colors shrink-0"
+                      >
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    )}
+                  </div>
+                  <div className="mt-2 flex items-baseline gap-1 min-w-0">
+                    <span className="text-xl font-semibold text-white tabular-nums truncate">
+                      {extInfo.metacritic.score}
+                    </span>
+                    <span className="text-[11px] text-[#7a7a80] shrink-0">/100</span>
+                  </div>
+                  <p className="text-[11px] text-[#8e8e93] mt-1 truncate">Crítica prensa</p>
+                </div>
+              )}
             </div>
 
-            {/* Datos técnicos multiplataforma (Estudio, Fecha, Plataformas) */}
+            {/* Ficha técnica editorial rediseñada (Estudio · Lanzamiento · Plataformas con logos blancos) */}
             {extInfo?.metadata &&
               (extInfo.metadata.developers.length > 0 ||
                 extInfo.metadata.releaseDate ||
-                extInfo.metadata.platforms.length > 0) && (
-                <div className="rounded-xl border border-white/[0.06] bg-[#161618] px-4 py-3.5 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-[#a1a1a6]">
-                  {extInfo.metadata.developers.length > 0 && (
-                    <span className="inline-flex items-center gap-1.5">
-                      <Building2 className="w-3.5 h-3.5 text-[#6e6e73]" />
-                      <span className="text-[#e4e4e7]">
-                        {extInfo.metadata.developers[0]}
-                      </span>
-                    </span>
-                  )}
-                  {extInfo.metadata.releaseDate && (
-                    <span className="inline-flex items-center gap-1.5">
-                      <Calendar className="w-3.5 h-3.5 text-[#6e6e73]" />
-                      <span>{extInfo.metadata.releaseDate}</span>
-                    </span>
-                  )}
-                  {extInfo.metadata.platforms.length > 0 && (
-                    <span className="inline-flex items-center gap-1.5">
-                      <Monitor className="w-3.5 h-3.5 text-[#6e6e73]" />
-                      <span>{extInfo.metadata.platforms.join(" · ")}</span>
-                    </span>
-                  )}
+                platformBadges.length > 0) && (
+                <div className="relative rounded-2xl border border-white/[0.09] bg-gradient-to-br from-[#1b1b20] via-[#161619] to-[#121215] overflow-hidden shadow-lg">
+                  <div className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
+                  <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-white/[0.06]">
+                    {extInfo.metadata.developers.length > 0 && (
+                      <div className="p-4 flex items-start gap-3 min-w-0">
+                        <span className="w-8 h-8 rounded-lg bg-white/[0.05] border border-white/[0.08] flex items-center justify-center shrink-0 mt-0.5">
+                          <Building2 className="w-4 h-4 text-white/80" />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-[10px] uppercase tracking-[0.2em] text-[#7a7a80]">
+                            Estudio
+                          </p>
+                          <p className="text-xs sm:text-[13px] font-medium text-white mt-0.5 truncate">
+                            {extInfo.metadata.developers[0]}
+                          </p>
+                          {extInfo.metadata.publishers[0] &&
+                            extInfo.metadata.publishers[0] !== extInfo.metadata.developers[0] && (
+                              <p className="text-[10px] text-[#7a7a80] mt-0.5 truncate">
+                                Pub. {extInfo.metadata.publishers[0]}
+                              </p>
+                            )}
+                        </div>
+                      </div>
+                    )}
+
+                    {extInfo.metadata.releaseDate && (
+                      <div className="p-4 flex items-start gap-3 min-w-0">
+                        <span className="w-8 h-8 rounded-lg bg-white/[0.05] border border-white/[0.08] flex items-center justify-center shrink-0 mt-0.5">
+                          <Calendar className="w-4 h-4 text-white/80" />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-[10px] uppercase tracking-[0.2em] text-[#7a7a80]">
+                            Lanzamiento
+                          </p>
+                          <p className="text-xs sm:text-[13px] font-medium text-white mt-0.5 truncate">
+                            {extInfo.metadata.releaseDate}
+                          </p>
+                        </div>
+                      </div>
+                    )}
+
+                    {platformBadges.length > 0 && (
+                      <div className="p-4 flex items-start gap-3 min-w-0">
+                        <div className="min-w-0 w-full">
+                          <p className="text-[10px] uppercase tracking-[0.2em] text-[#7a7a80]">
+                            Disponible en
+                          </p>
+                          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                            {platformBadges.map((p) => (
+                              <span
+                                key={`meta-${p.brand}`}
+                                title={p.label}
+                                className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.09] bg-white/[0.04] px-2 py-1 text-[11px] text-[#e4e4e7]"
+                              >
+                                <PlatformIcon brand={p.brand} className="w-3 h-3 text-white" />
+                                <span>{p.shortLabel}</span>
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </div>
               )}
           </section>
+
+          {/* Precios por tienda (ARS + USD) */}
+          {!extLoading && (
+            <StorePricesSection
+              entries={storePriceEntries}
+              usdToArsRate={extInfo?.usdToArsRate}
+            />
+          )}
 
           {/* Galería de capturas HD desde Steam */}
           {extInfo?.metadata?.screenshots && extInfo.metadata.screenshots.length > 0 && (
@@ -750,6 +1007,11 @@ export default function JuegoDetailPage({
             </section>
           )}
 
+          {/* Requisitos del sistema (estilo Steam: Windows / macOS / SteamOS + Linux) */}
+          {!extLoading && extInfo?.systemRequirements && (
+            <SystemRequirementsSection requirements={extInfo.systemRequirements} />
+          )}
+
           {/* Muro de reseñas de la comunidad */}
           <section className="space-y-5 pt-4 border-t border-white/[0.06]">
             <div className="flex items-center justify-between">
@@ -792,31 +1054,18 @@ export default function JuegoDetailPage({
                             <p className="text-sm font-medium text-[#f2f2f2] group-hover/author:underline">
                               {rev.authorName}
                             </p>
-                            <p className="text-[11px] text-[#7a7a80]">
-                              @{rev.authorUsername} ·{" "}
-                              {new Date(rev.createdAt).toLocaleDateString("es-AR")}
+                            <p className="text-[11px] text-[#7a7a80] flex items-center gap-1.5 flex-wrap">
+                              <span>
+                                @{rev.authorUsername} ·{" "}
+                                {new Date(rev.createdAt).toLocaleDateString("es-AR")}
+                              </span>
+                              <ReviewSourceTag source={rev.source} />
                             </p>
                           </div>
                         </Link>
 
                         <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => toggleReviewLike(rev.id)}
-                            title={hasLikedReview(rev.id) ? "Quitar like" : "Dar like"}
-                            className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs transition-colors cursor-pointer ${
-                              hasLikedReview(rev.id)
-                                ? "border-rose-400/40 bg-rose-500/15 text-rose-300"
-                                : "border-white/10 bg-[#121212] text-[#8e8e93] hover:text-white hover:border-white/25"
-                            }`}
-                          >
-                            <Heart
-                              className={`w-3.5 h-3.5 ${
-                                hasLikedReview(rev.id) ? "fill-rose-400 text-rose-400" : ""
-                              }`}
-                            />
-                            <span className="tabular-nums">{getReviewLikeCount(rev.id)}</span>
-                          </button>
+                          <ReviewLikeButton reviewId={rev.id} size="md" />
 
                           <span className="inline-flex items-center gap-1 rounded-full bg-[#121212] border border-white/10 px-2.5 py-1 text-xs font-semibold text-white tabular-nums">
                             <Star className="w-3.5 h-3.5 text-[#f5c518] fill-[#f5c518]" />
@@ -836,9 +1085,6 @@ export default function JuegoDetailPage({
                         </div>
                       </div>
 
-                      {rev.title && (
-                        <h3 className="text-sm font-medium text-white">{rev.title}</h3>
-                      )}
                       <p className="text-sm text-[#b4b4ba] leading-relaxed whitespace-pre-line">
                         {rev.body}
                       </p>
@@ -848,6 +1094,113 @@ export default function JuegoDetailPage({
               </div>
             )}
           </section>
+
+          {/* Reseñas comunitarias externas (Steam y Xbox) */}
+          {((extInfo?.externalReviews?.steam?.length ?? 0) > 0 ||
+            (extInfo?.externalReviews?.xbox?.length ?? 0) > 0) && (() => {
+            const steamRevs = extInfo?.externalReviews?.steam ?? [];
+            const xboxRevs = extInfo?.externalReviews?.xbox ?? [];
+            const activePlatform =
+              extReviewTab === "xbox" && xboxRevs.length > 0
+                ? "xbox"
+                : steamRevs.length > 0
+                ? "steam"
+                : "xbox";
+            const visibleExtReviews = activePlatform === "steam" ? steamRevs : xboxRevs;
+
+            return (
+              <section className="space-y-4 pt-4 border-t border-white/[0.06]">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="text-[10px] uppercase tracking-[0.2em] text-[#7a7a80]">
+                      Opiniones en tiendas externas
+                    </p>
+                    <h2 className="text-sm font-medium text-white mt-0.5">
+                      Reseñas de jugadores en Steam y Xbox
+                    </h2>
+                  </div>
+
+                  <div className="inline-flex items-center rounded-lg bg-[#18181a] p-0.5 border border-white/[0.07]">
+                    {steamRevs.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setExtReviewTab("steam")}
+                        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-[11px] transition-colors cursor-pointer ${
+                          activePlatform === "steam"
+                            ? "bg-white text-[#121212] font-medium"
+                            : "text-[#9e9ea4] hover:text-white"
+                        }`}
+                      >
+                        <PlatformIcon brand="steam" className="w-3 h-3" />
+                        <span>Steam ({steamRevs.length})</span>
+                      </button>
+                    )}
+                    {xboxRevs.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setExtReviewTab("xbox")}
+                        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-[11px] transition-colors cursor-pointer ${
+                          activePlatform === "xbox"
+                            ? "bg-white text-[#121212] font-medium"
+                            : "text-[#9e9ea4] hover:text-white"
+                        }`}
+                      >
+                        <PlatformIcon brand="xbox" className="w-3 h-3" />
+                        <span>Xbox ({xboxRevs.length})</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                  {visibleExtReviews.map((er) => (
+                    <article
+                      key={er.id}
+                      className="rounded-lg border border-white/[0.06] bg-[#161618] p-4 space-y-2.5 flex flex-col justify-between"
+                    >
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between gap-2 text-[11px]">
+                          <span className="text-[#c8c8cc] font-medium truncate">
+                            {er.author}
+                          </span>
+                          {er.ratingOutOf5 !== null ? (
+                            <span className="inline-flex items-center gap-1 text-emerald-300 font-medium shrink-0">
+                              <Star className="w-3 h-3 fill-emerald-400 text-emerald-400" />
+                              {er.ratingOutOf5}/5
+                            </span>
+                          ) : er.recommended !== null ? (
+                            <span
+                              className={`inline-flex items-center gap-1 font-medium shrink-0 ${
+                                er.recommended ? "text-emerald-300" : "text-rose-300"
+                              }`}
+                            >
+                              {er.recommended ? (
+                                <ThumbsUp className="w-3 h-3" />
+                              ) : (
+                                <ThumbsDown className="w-3 h-3" />
+                              )}
+                              {er.recommended ? "Recomendado" : "No recomendado"}
+                            </span>
+                          ) : null}
+                        </div>
+
+                        <p className="text-xs text-[#a8a8b0] leading-relaxed line-clamp-5 whitespace-pre-line">
+                          {er.body}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center justify-between text-[10px] text-[#6e6e73] pt-1 border-t border-white/[0.04]">
+                        <span>
+                          {er.hoursPlayed ? `${er.hoursPlayed} h jugadas` : er.platform === "xbox" ? "Xbox Store" : "Steam"}
+                        </span>
+                        <span>{new Date(er.createdAt).toLocaleDateString("es-AR")}</span>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </section>
+            );
+          })()}
         </div>
 
         {/* Columna derecha: Acciones (Grupos, Vitrina y Formulario de reseña 1-10) */}
@@ -934,16 +1287,6 @@ export default function JuegoDetailPage({
                 <StarRatingSelector value={rating} onChange={setRating} />
 
                 <div>
-                  <input
-                    type="text"
-                    value={reviewTitle}
-                    onChange={(e) => setReviewTitle(e.target.value)}
-                    placeholder="Título breve (opcional)"
-                    className="w-full bg-[#121212] border border-white/10 rounded-md px-3 py-2 text-xs text-white placeholder:text-[#6e6e73] focus:outline-none focus:border-white/30"
-                  />
-                </div>
-
-                <div>
                   <textarea
                     rows={4}
                     required
@@ -970,6 +1313,15 @@ export default function JuegoDetailPage({
               </form>
             )}
           </div>
+
+          {/* Interacción con seguidos y seguidores que calificaron este juego (estilo Steam) */}
+          <CircleActivityCard
+            isAuthenticated={isAuthenticated}
+            myUserId={profile?.id}
+            gameReviews={gameReviews}
+            isFollowing={isFollowing}
+            isFollower={isFollower}
+          />
         </aside>
       </div>
 

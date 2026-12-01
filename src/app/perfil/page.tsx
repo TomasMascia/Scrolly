@@ -1,12 +1,13 @@
 "use client";
 
-import React, { Suspense, useEffect, useMemo, useState } from "react";
+import React, { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
   Camera,
   Edit3,
   FolderPlus,
+  Link2,
   LogOut,
   Pin,
   Plus,
@@ -21,15 +22,21 @@ import {
   Lock,
   ChevronLeft,
   ChevronRight,
-  Upload,
-  Heart,
 } from "lucide-react";
 import { useScrolly } from "@/context/ScrollyContext";
 import { GameCard } from "@/components/GameCard";
 import { GameImage } from "@/components/GameImage";
+import { ReviewCard, ReviewSourceTag } from "@/components/ReviewCard";
+import { ProfileEditModal } from "@/components/ProfileEditModal";
 import { ProfileOnboardingModal } from "@/components/ProfileOnboardingModal";
 import { FollowListModal } from "@/components/FollowListModal";
-import { AVATAR_PRESETS, BANNER_PRESETS } from "@/lib/presets";
+import {
+  LinkedAccountsBadges,
+  LinkedAccountsModal,
+  SteamProfileReviewsGrid,
+  clearSteamProfileReviewsCache,
+  useSteamProfileReviews,
+} from "@/components/LinkedAccountsModal";
 
 type ProfileTab = "vitrina" | "grupos" | "resenas" | "likes";
 
@@ -48,25 +55,20 @@ function PerfilContent() {
     likedReviewIds,
     followingIds,
     followerIds,
-    getReviewLikeCount,
-    hasLikedReview,
-    toggleReviewLike,
     notify,
     getGameById,
     signOut,
     updateProfile,
+    syncSteamReviews,
     uploadProfileMedia,
-    deleteProfileMediaUrl,
     toggleFeaturedGame,
     reorderFeaturedGames,
     toggleFeaturedReview,
-    deleteReview,
     createGroup,
     renameGroup,
     toggleGroupVisibility,
     deleteGroup,
     toggleGameInGroup,
-    checkUsernameAvailable,
   } = useScrolly();
 
   const [activeTab, setActiveTab] = useState<ProfileTab>("vitrina");
@@ -81,20 +83,14 @@ function PerfilContent() {
   const [addGamesToGroupOpen, setAddGamesToGroupOpen] = useState(false);
   const [editingGroupId, setEditingGroupId] = useState<string | null>(null);
   const [followModalTab, setFollowModalTab] = useState<"followers" | "following" | null>(null);
+  const [linkedAccountsOpen, setLinkedAccountsOpen] = useState(false);
+  const [steamRefreshTick, setSteamRefreshTick] = useState(0);
+  const handledSteamCallbackRef = useRef<string | null>(null);
 
-  // Edit profile form
-  const [displayName, setDisplayName] = useState("");
-  const [username, setUsername] = useState("");
-  const [usernameOk, setUsernameOk] = useState<boolean | null>(null);
-  const [bio, setBio] = useState("");
-  const [showcaseTitle, setShowcaseTitle] = useState("");
-  const [avatarUrl, setAvatarUrl] = useState("");
-  const [bannerUrl, setBannerUrl] = useState("");
-  const [bannerPosition, setBannerPosition] = useState(50);
-  const [uploadingKind, setUploadingKind] = useState<"avatar" | "banner" | null>(null);
-  const [savingProfile, setSavingProfile] = useState(false);
-  // Rastrea archivos recién subidos dentro del modal por si el usuario cancela o sube otro antes de guardar
-  const [tempUploadedUrls, setTempUploadedUrls] = useState<string[]>([]);
+  const { steamReviews, steamReviewsLoading } = useSteamProfileReviews(
+    profile?.steamId ?? null,
+    steamRefreshTick
+  );
 
   // Group form
   const [groupName, setGroupName] = useState("");
@@ -108,8 +104,26 @@ function PerfilContent() {
       if (fromSignup || !profile.onboardingCompleted) {
         setOnboardingOpen(true);
       }
+      const returnedSteamId = searchParams.get("steamId");
+      if (returnedSteamId && handledSteamCallbackRef.current !== returnedSteamId) {
+        handledSteamCallbackRef.current = returnedSteamId;
+        window.history.replaceState(null, "", "/perfil");
+        (async () => {
+          clearSteamProfileReviewsCache(returnedSteamId);
+          await updateProfile({ steamId: returnedSteamId }, { silent: true });
+          const res = await syncSteamReviews(returnedSteamId);
+          setSteamRefreshTick((n) => n + 1);
+          if (res.totalFound > 0) setActiveTab("resenas");
+        })();
+      }
+      const steamErr = searchParams.get("steamError");
+      if (steamErr) {
+        window.history.replaceState(null, "", "/perfil");
+        notify("No se completó el inicio de sesión con Steam.", "info");
+      }
     }
-  }, [loading, isAuthenticated, profile, searchParams]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading, isAuthenticated, profile?.id, searchParams]);
 
   const activeGroup = useMemo(() => {
     if (groups.length === 0) return null;
@@ -147,95 +161,21 @@ function PerfilContent() {
     return unique.size;
   }, [groups]);
 
-  const myAverageRating = useMemo(() => {
-    if (myReviews.length === 0) return 0;
-    const sum = myReviews.reduce((acc, r) => acc + r.rating, 0);
-    return Math.round((sum / myReviews.length) * 10) / 10;
-  }, [myReviews]);
+  const totalDisplayedReviews = myReviews.length + steamReviews.length;
 
   const openEditProfile = () => {
     if (!profile) return;
-    setDisplayName(profile.displayName);
-    setUsername(profile.username);
-    setUsernameOk(null);
-    setBio(profile.bio);
-    setShowcaseTitle(profile.showcaseTitle || "Mis preferidos");
-    setAvatarUrl(profile.avatarUrl || "");
-    setBannerUrl(profile.bannerUrl || "");
-    setBannerPosition(profile.bannerPosition ?? 50);
-    setTempUploadedUrls([]);
     setEditProfileOpen(true);
   };
 
-  const closeEditProfileWithoutSaving = async () => {
-    // Limpiar de Storage cualquier imagen temporal que se subió pero no se guardó
-    const toCleanup = [...tempUploadedUrls];
-    setTempUploadedUrls([]);
-    setEditProfileOpen(false);
-    for (const url of toCleanup) {
-      await deleteProfileMediaUrl(url);
-    }
-  };
-
-  const handleSaveProfile = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!profile) return;
-    setSavingProfile(true);
-    const nextAvatar = avatarUrl.trim() || null;
-    const nextBanner = bannerUrl.trim() || null;
-
-    const res = await updateProfile({
-      displayName: displayName.trim() || profile.displayName,
-      username: username.trim() || profile.username,
-      bio: bio.trim(),
-      showcaseTitle: showcaseTitle.trim() || "Mis preferidos",
-      avatarUrl: nextAvatar,
-      bannerUrl: nextBanner,
-      bannerPosition,
-    });
-    setSavingProfile(false);
-
-    if (!res.error) {
-      // Borrar subidas temporales intermedias que no quedaron seleccionadas al final
-      const unusedTemps = tempUploadedUrls.filter(
-        (u) => u !== nextAvatar && u !== nextBanner
-      );
-      setTempUploadedUrls([]);
-      setEditProfileOpen(false);
-      for (const url of unusedTemps) {
-        await deleteProfileMediaUrl(url);
-      }
-    }
-  };
-
-  // Subida directa de avatar desde la cabecera del perfil (guarda y borra la anterior al instante)
+  // Subida directa de avatar desde la cabecera del perfil (comprime, guarda y borra la anterior)
   const handleDirectAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
-    setUploadingKind("avatar");
     const res = await uploadProfileMedia(file, "avatar");
-    setUploadingKind(null);
     if (res.url) {
       await updateProfile({ avatarUrl: res.url });
-    }
-  };
-
-  // Subida dentro del modal "Editar perfil" (previsualiza y guarda al tocar "Guardar cambios")
-  const handleModalFileUpload = async (
-    e: React.ChangeEvent<HTMLInputElement>,
-    kind: "avatar" | "banner"
-  ) => {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
-    setUploadingKind(kind);
-    const res = await uploadProfileMedia(file, kind);
-    setUploadingKind(null);
-    if (res.url) {
-      setTempUploadedUrls((prev) => [...prev, res.url!]);
-      if (kind === "avatar") setAvatarUrl(res.url);
-      else setBannerUrl(res.url);
     }
   };
 
@@ -420,6 +360,16 @@ function PerfilContent() {
 
               <button
                 type="button"
+                onClick={() => setLinkedAccountsOpen(true)}
+                title="Vincular Steam, Xbox y Epic Games"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-white/10 bg-[#181818] text-xs text-[#d4d4d8] hover:text-white hover:border-white/25 transition-colors cursor-pointer"
+              >
+                <Link2 className="w-3.5 h-3.5" />
+                <span>Vincular cuentas</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={openEditProfile}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-white text-[#121212] text-xs font-medium hover:bg-neutral-200 transition-colors cursor-pointer"
               >
@@ -443,6 +393,11 @@ function PerfilContent() {
               {profile.bio}
             </p>
           )}
+
+          <LinkedAccountsBadges
+            profile={profile}
+            onClick={() => setLinkedAccountsOpen(true)}
+          />
 
           {/* Contadores clickeables de Seguidores y Seguidos */}
           <div className="mt-4 flex flex-wrap items-center gap-5 text-xs text-[#8e8e93]">
@@ -468,8 +423,8 @@ function PerfilContent() {
             </button>
           </div>
 
-          {/* Estadísticas simétricas */}
-          <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl">
+          {/* Estadísticas simétricas (sin promedio) */}
+          <div className="mt-6 grid grid-cols-3 gap-3 max-w-xl">
             <div className="rounded-lg border border-white/[0.06] bg-[#181818] px-4 py-3">
               <p className="text-lg font-semibold text-white tabular-nums">
                 {totalCatalogedGames}
@@ -484,16 +439,9 @@ function PerfilContent() {
             </div>
             <div className="rounded-lg border border-white/[0.06] bg-[#181818] px-4 py-3">
               <p className="text-lg font-semibold text-white tabular-nums">
-                {myReviews.length}
+                {totalDisplayedReviews}
               </p>
               <p className="text-[11px] text-[#7a7a80]">Reseñas</p>
-            </div>
-            <div className="rounded-lg border border-white/[0.06] bg-[#181818] px-4 py-3">
-              <p className="text-lg font-semibold text-white tabular-nums inline-flex items-center gap-1">
-                <Star className="w-4 h-4 text-[#f5c518] fill-[#f5c518]" />
-                {myAverageRating > 0 ? myAverageRating.toFixed(1) : "—"}
-              </p>
-              <p className="text-[11px] text-[#7a7a80]">Mi promedio</p>
             </div>
           </div>
         </div>
@@ -507,7 +455,7 @@ function PerfilContent() {
               [
                 { id: "vitrina", label: "Vitrina" },
                 { id: "grupos", label: `Grupos (${groups.length})` },
-                { id: "resenas", label: `Reseñas (${myReviews.length})` },
+                { id: "resenas", label: `Reseñas (${totalDisplayedReviews})` },
                 { id: "likes", label: `Likes (${myLikedReviews.length})` },
               ] as const
             ).map((t) => (
@@ -700,8 +648,10 @@ function PerfilContent() {
                             </Link>
                           )}
                           <div className="p-4 space-y-1.5">
-                            {rev.title && (
-                              <p className="text-xs font-medium text-[#d4d4d8]">{rev.title}</p>
+                            {rev.source && rev.source !== "scrolly" && (
+                              <div className="flex items-center gap-1.5">
+                                <ReviewSourceTag source={rev.source} />
+                              </div>
                             )}
                             <p className="text-xs text-[#9e9ea4] line-clamp-3 leading-relaxed">
                               {rev.body}
@@ -912,10 +862,10 @@ function PerfilContent() {
           </section>
         )}
 
-        {/* TAB 3: MIS RESEÑAS */}
+        {/* TAB 3: MIS RESEÑAS (Scrolly + Steam separadas) */}
         {activeTab === "resenas" && (
-          <section className="mt-8 space-y-5">
-            {myReviews.length === 0 ? (
+          <section className="mt-8 space-y-8">
+            {myReviews.length === 0 && steamReviews.length === 0 && !steamReviewsLoading ? (
               <div className="py-16 text-center rounded-xl border border-dashed border-white/10 space-y-3">
                 <p className="text-sm text-[#7a7a80]">
                   Todavía no escribiste ninguna reseña.
@@ -928,103 +878,47 @@ function PerfilContent() {
                 </Link>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {myReviews.map((rev) => {
-                  const game = getGameById(rev.gameId);
-                  const pinned = profile.featuredReviewIds.includes(rev.id);
-                  return (
-                    <article
-                      key={rev.id}
-                      className="rounded-xl border border-white/[0.07] bg-[#181818] overflow-hidden flex flex-col justify-between transition-colors hover:border-white/15"
-                    >
-                      <div>
-                        {game && (
-                          <Link
-                            href={`/juego/${game.slug}`}
-                            className="group flex items-center gap-4 p-4 border-b border-white/[0.06] bg-[#151515]"
-                          >
-                            <div className="w-24 aspect-video rounded overflow-hidden bg-[#121212] shrink-0">
-                              <GameImage
-                                src={game.image}
-                                alt={game.title}
-                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                              />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <h3 className="text-sm font-medium text-white group-hover:underline underline-offset-4 truncate">
-                                {game.title}
-                              </h3>
-                              <p className="text-[11px] text-[#7a7a80] mt-0.5 truncate">
-                                {game.genre.join(" · ")}
-                              </p>
-                            </div>
-                            <span className="inline-flex items-center gap-1 rounded-full bg-black/60 border border-white/10 px-2.5 py-1 text-xs font-semibold text-white tabular-nums shrink-0">
-                              <Star className="w-3.5 h-3.5 text-[#f5c518] fill-[#f5c518]" />
-                              {rev.rating}
-                              <span className="text-[#7a7a80] font-normal">/10</span>
-                            </span>
-                          </Link>
-                        )}
+              <>
+                {myReviews.length > 0 && (
+                  <div className="space-y-4">
+                    {steamReviews.length > 0 && (
+                      <p className="text-[11px] uppercase tracking-[0.2em] text-[#7a7a80]">
+                        En Scrolly ({myReviews.length})
+                      </p>
+                    )}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      {myReviews.map((rev) => (
+                        <ReviewCard
+                          key={rev.id}
+                          review={rev}
+                          game={getGameById(rev.gameId)}
+                          showAuthor={false}
+                          showPinAction
+                          pinLabel={{ pinned: "Fijada en vitrina", unpinned: "Fijar en vitrina" }}
+                          showDeleteAction
+                        />
+                      ))}
+                    </div>
+                  </div>
+                )}
 
-                        <div className="p-5 space-y-2">
-                          {rev.title && (
-                            <p className="text-sm font-medium text-[#f2f2f2]">{rev.title}</p>
-                          )}
-                          <p className="text-sm text-[#a8a8b0] leading-relaxed whitespace-pre-line">
-                            {rev.body}
-                          </p>
-                        </div>
-                      </div>
+                {steamReviewsLoading && (
+                  <p className="text-xs text-[#7a7a80]">Cargando tus reseñas de Steam...</p>
+                )}
 
-                      <div className="px-5 py-3 border-t border-white/[0.05] flex items-center justify-between text-xs text-[#7a7a80]">
-                        <span>{new Date(rev.createdAt).toLocaleDateString("es-AR")}</span>
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => toggleReviewLike(rev.id)}
-                            title={hasLikedReview(rev.id) ? "Quitar like" : "Dar like"}
-                            className={`inline-flex items-center gap-1 text-[11px] px-2 py-1 rounded-full border transition-colors cursor-pointer ${
-                              hasLikedReview(rev.id)
-                                ? "border-rose-400/40 bg-rose-500/15 text-rose-300"
-                                : "border-white/10 text-[#8e8e93] hover:text-white"
-                            }`}
-                          >
-                            <Heart
-                              className={`w-3 h-3 ${
-                                hasLikedReview(rev.id) ? "fill-rose-400 text-rose-400" : ""
-                              }`}
-                            />
-                            <span className="tabular-nums">{getReviewLikeCount(rev.id)}</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => toggleFeaturedReview(rev.id)}
-                            className={`inline-flex items-center gap-1 text-[11px] px-2 py-1 rounded transition-colors cursor-pointer ${
-                              pinned
-                                ? "text-[#f5c518] bg-[#f5c518]/10"
-                                : "text-[#8e8e93] hover:text-white"
-                            }`}
-                          >
-                            <Pin className="w-3 h-3" />
-                            {pinned ? "Fijada en vitrina" : "Fijar en vitrina"}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => deleteReview(rev.id)}
-                            title="Eliminar reseña"
-                            className="p-1 text-[#7a7a80] hover:text-red-400 transition-colors cursor-pointer"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
+                {steamReviews.length > 0 && (
+                  <div className="space-y-4">
+                    <p className="text-[11px] uppercase tracking-[0.2em] text-sky-300/80">
+                      De tu cuenta de Steam ({steamReviews.length})
+                    </p>
+                    <SteamProfileReviewsGrid reviews={steamReviews} />
+                  </div>
+                )}
+              </>
             )}
           </section>
         )}
+
         {/* TAB 4: RESEÑAS CON LIKE (PRIVADO) */}
         {activeTab === "likes" && (
           <section className="mt-8 space-y-5">
@@ -1046,91 +940,14 @@ function PerfilContent() {
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {myLikedReviews.map((rev) => {
-                  const game = getGameById(rev.gameId);
-                  const liked = hasLikedReview(rev.id);
-                  return (
-                    <article
-                      key={rev.id}
-                      className="rounded-xl border border-white/[0.07] bg-[#181818] overflow-hidden flex flex-col justify-between transition-colors hover:border-white/15"
-                    >
-                      <div>
-                        {game && (
-                          <Link
-                            href={`/juego/${game.slug}`}
-                            className="group flex items-center gap-4 p-4 border-b border-white/[0.06] bg-[#151515]"
-                          >
-                            <div className="w-24 aspect-video rounded overflow-hidden bg-[#121212] shrink-0">
-                              <GameImage
-                                src={game.image}
-                                alt={game.title}
-                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                              />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <h3 className="text-sm font-medium text-white group-hover:underline underline-offset-4 truncate">
-                                {game.title}
-                              </h3>
-                              <p className="text-[11px] text-[#7a7a80] mt-0.5 truncate">
-                                {game.genre.join(" · ")}
-                              </p>
-                            </div>
-                            <span className="inline-flex items-center gap-1 rounded-full bg-black/60 border border-white/10 px-2.5 py-1 text-xs font-semibold text-white tabular-nums shrink-0">
-                              <Star className="w-3.5 h-3.5 text-[#f5c518] fill-[#f5c518]" />
-                              {rev.rating}
-                              <span className="text-[#7a7a80] font-normal">/10</span>
-                            </span>
-                          </Link>
-                        )}
-
-                        <div className="p-5 space-y-2">
-                          {rev.title && (
-                            <p className="text-sm font-medium text-[#f2f2f2]">{rev.title}</p>
-                          )}
-                          <p className="text-sm text-[#a8a8b0] leading-relaxed whitespace-pre-line">
-                            {rev.body}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="px-5 py-3 border-t border-white/[0.05] flex items-center justify-between text-xs text-[#7a7a80]">
-                        <Link
-                          href={`/u/${rev.authorUsername}`}
-                          className="inline-flex items-center gap-2 hover:text-white transition-colors"
-                        >
-                          {rev.authorAvatar ? (
-                            <img
-                              src={rev.authorAvatar}
-                              alt={rev.authorName}
-                              className="w-5 h-5 rounded-full object-cover"
-                            />
-                          ) : (
-                            <span className="w-5 h-5 rounded-full bg-white/10 text-[10px] text-white flex items-center justify-center uppercase">
-                              {rev.authorName.charAt(0)}
-                            </span>
-                          )}
-                          <span className="text-[#c8c8cc]">{rev.authorName}</span>
-                          <span>·</span>
-                          <span>{new Date(rev.createdAt).toLocaleDateString("es-AR")}</span>
-                        </Link>
-
-                        <button
-                          type="button"
-                          onClick={() => toggleReviewLike(rev.id)}
-                          title="Quitar like"
-                          className={`inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full border transition-colors cursor-pointer ${
-                            liked
-                              ? "border-rose-400/40 bg-rose-500/15 text-rose-300"
-                              : "border-white/10 text-[#8e8e93] hover:text-white"
-                          }`}
-                        >
-                          <Heart className={`w-3 h-3 ${liked ? "fill-rose-400 text-rose-400" : ""}`} />
-                          <span className="tabular-nums">{getReviewLikeCount(rev.id)}</span>
-                        </button>
-                      </div>
-                    </article>
-                  );
-                })}
+                {myLikedReviews.map((rev) => (
+                  <ReviewCard
+                    key={rev.id}
+                    review={rev}
+                    game={getGameById(rev.gameId)}
+                    showAuthor
+                  />
+                ))}
               </div>
             )}
           </section>
@@ -1151,255 +968,17 @@ function PerfilContent() {
         <ProfileOnboardingModal onClose={() => setOnboardingOpen(false)} />
       )}
 
-      {/* MODAL: EDITAR PERFIL COMPLETO (guardado atómico en Supabase + borrado automático de imagen anterior) */}
+      {/* MODAL: EDITAR PERFIL COMPLETO */}
       {editProfileOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
-          onClick={closeEditProfileWithoutSaving}
-        >
-          <div
-            className="w-full max-w-xl rounded-xl border border-white/10 bg-[#181818] p-6 shadow-2xl max-h-[90vh] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between mb-5">
-              <h2 className="text-base font-medium text-white">Personalizar perfil</h2>
-              <button
-                type="button"
-                onClick={closeEditProfileWithoutSaving}
-                className="text-[#7a7a80] hover:text-white p-1 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+        <ProfileEditModal onClose={() => setEditProfileOpen(false)} />
+      )}
 
-            <form onSubmit={handleSaveProfile} className="space-y-5">
-              {/* Vista previa en vivo */}
-              <div className="rounded-xl border border-white/[0.08] bg-[#121214] overflow-hidden">
-                <div className="relative w-full aspect-[3/1] bg-[#1c1c20] overflow-hidden">
-                  {bannerUrl ? (
-                    <img
-                      src={bannerUrl}
-                      alt="Vista previa portada"
-                      style={{ objectPosition: `50% ${bannerPosition}%` }}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <div className="w-full h-full bg-gradient-to-r from-[#1c1c20] via-[#25252b] to-[#16161a]" />
-                  )}
-                </div>
-                <div className="px-4 pb-3 -mt-7 relative z-10 flex items-end gap-3">
-                  <div className="w-14 h-14 rounded-full border-4 border-[#121214] bg-[#242428] overflow-hidden flex items-center justify-center shrink-0">
-                    {avatarUrl ? (
-                      <img src={avatarUrl} alt="Vista previa avatar" className="w-full h-full object-cover" />
-                    ) : (
-                      <span className="text-lg font-medium text-white uppercase">
-                        {(displayName || profile.displayName).charAt(0)}
-                      </span>
-                    )}
-                  </div>
-                  <div className="pb-0.5 min-w-0">
-                    <p className="text-xs font-medium text-white truncate">
-                      {displayName || profile.displayName}
-                    </p>
-                    <p className="text-[11px] text-[#8e8e93] truncate">
-                      @{username || profile.username}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs text-[#a1a1a6] mb-1">Nombre visible</label>
-                  <input
-                    type="text"
-                    value={displayName}
-                    onChange={(e) => setDisplayName(e.target.value)}
-                    className="w-full bg-[#121212] border border-white/10 rounded-md px-3 py-2 text-sm text-white focus:outline-none focus:border-white/30"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs text-[#a1a1a6] mb-1">Usuario (@)</label>
-                  <input
-                    type="text"
-                    value={username}
-                    onChange={(e) => {
-                      setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ""));
-                      setUsernameOk(null);
-                    }}
-                    onBlur={async () => setUsernameOk(await checkUsernameAvailable(username))}
-                    className="w-full bg-[#121212] border border-white/10 rounded-md px-3 py-2 text-sm text-white focus:outline-none focus:border-white/30"
-                  />
-                  {usernameOk === false && (
-                    <p className="text-[10px] text-red-400 mt-1">
-                      Usuario no disponible o menor a 3 caracteres.
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs text-[#a1a1a6] mb-1">Biografía</label>
-                <textarea
-                  rows={2}
-                  value={bio}
-                  onChange={(e) => setBio(e.target.value)}
-                  placeholder="Tus géneros favoritos, plataforma, gustos..."
-                  className="w-full bg-[#121212] border border-white/10 rounded-md px-3 py-2 text-sm text-white focus:outline-none focus:border-white/30 resize-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs text-[#a1a1a6] mb-1">
-                  Título de tu marco de destacados
-                </label>
-                <input
-                  type="text"
-                  value={showcaseTitle}
-                  onChange={(e) => setShowcaseTitle(e.target.value)}
-                  placeholder="Ej: Mis favoritos de siempre"
-                  className="w-full bg-[#121212] border border-white/10 rounded-md px-3 py-2 text-sm text-white focus:outline-none focus:border-white/30"
-                />
-              </div>
-
-              {/* Avatar */}
-              <div className="space-y-2.5 pt-2 border-t border-white/[0.06]">
-                <div className="flex items-center justify-between">
-                  <label className="block text-xs text-[#a1a1a6]">
-                    Foto de perfil (al cambiarla se borra la anterior)
-                  </label>
-                  {avatarUrl && (
-                    <button
-                      type="button"
-                      onClick={() => setAvatarUrl("")}
-                      className="text-[11px] text-red-300 hover:text-red-200 cursor-pointer"
-                    >
-                      Quitar foto
-                    </button>
-                  )}
-                </div>
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    value={avatarUrl}
-                    onChange={(e) => setAvatarUrl(e.target.value)}
-                    placeholder="https://..."
-                    className="flex-1 bg-[#121212] border border-white/10 rounded-md px-3 py-2 text-xs text-white focus:outline-none focus:border-white/30"
-                  />
-                  <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-white/15 text-xs text-[#ededed] hover:bg-white/10 cursor-pointer shrink-0">
-                    <Upload className="w-3.5 h-3.5" />
-                    {uploadingKind === "avatar" ? "Subiendo..." : "Subir"}
-                    <input
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={(e) => handleModalFileUpload(e, "avatar")}
-                    />
-                  </label>
-                </div>
-                <div className="flex items-center gap-2 overflow-x-auto pb-1">
-                  {AVATAR_PRESETS.map((p) => (
-                    <button
-                      key={p.label}
-                      type="button"
-                      onClick={() => setAvatarUrl(p.url)}
-                      title={p.label}
-                      className={`w-9 h-9 rounded-full overflow-hidden border-2 shrink-0 cursor-pointer ${
-                        avatarUrl === p.url ? "border-white" : "border-white/10 opacity-75 hover:opacity-100"
-                      }`}
-                    >
-                      <img src={p.url} alt={p.label} className="w-full h-full object-cover" />
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Portada alargada */}
-              <div className="space-y-2.5 pt-2 border-t border-white/[0.06]">
-                <div className="flex items-center justify-between">
-                  <label className="block text-xs text-[#a1a1a6]">
-                    Portada alargada 3:1 (al cambiarla se borra la anterior)
-                  </label>
-                  {bannerUrl && (
-                    <button
-                      type="button"
-                      onClick={() => setBannerUrl("")}
-                      className="text-[11px] text-red-300 hover:text-red-200 cursor-pointer"
-                    >
-                      Quitar portada
-                    </button>
-                  )}
-                </div>
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    value={bannerUrl}
-                    onChange={(e) => setBannerUrl(e.target.value)}
-                    placeholder="https://..."
-                    className="flex-1 bg-[#121212] border border-white/10 rounded-md px-3 py-2 text-xs text-white focus:outline-none focus:border-white/30"
-                  />
-                  <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-white/15 text-xs text-[#ededed] hover:bg-white/10 cursor-pointer shrink-0">
-                    <Upload className="w-3.5 h-3.5" />
-                    {uploadingKind === "banner" ? "Subiendo..." : "Subir"}
-                    <input
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={(e) => handleModalFileUpload(e, "banner")}
-                    />
-                  </label>
-                </div>
-                <div className="grid grid-cols-4 gap-2">
-                  {BANNER_PRESETS.slice(0, 4).map((p) => (
-                    <button
-                      key={p.label}
-                      type="button"
-                      onClick={() => setBannerUrl(p.url)}
-                      className={`aspect-video rounded overflow-hidden border cursor-pointer ${
-                        bannerUrl === p.url ? "border-white" : "border-white/10 opacity-75 hover:opacity-100"
-                      }`}
-                    >
-                      <img src={p.url} alt={p.label} className="w-full h-full object-cover" />
-                    </button>
-                  ))}
-                </div>
-                {bannerUrl && (
-                  <div className="flex items-center gap-3">
-                    <span className="text-[11px] text-[#7a7a80]">Encuadre vertical</span>
-                    <input
-                      type="range"
-                      min={0}
-                      max={100}
-                      value={bannerPosition}
-                      onChange={(e) => setBannerPosition(Number(e.target.value))}
-                      className="flex-1 accent-white cursor-pointer"
-                    />
-                    <span className="text-[11px] text-[#7a7a80] tabular-nums w-8 text-right">
-                      {bannerPosition}%
-                    </span>
-                  </div>
-                )}
-              </div>
-
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={closeEditProfileWithoutSaving}
-                  className="px-4 py-2 text-xs text-[#a1a1a6] hover:text-white cursor-pointer"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  disabled={savingProfile || uploadingKind !== null}
-                  className="px-5 py-2 rounded-md bg-white text-[#121212] text-xs font-medium hover:bg-neutral-200 disabled:opacity-40 cursor-pointer"
-                >
-                  {savingProfile ? "Guardando..." : "Guardar cambios"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+      {/* MODAL: VINCULAR CUENTAS (STEAM, XBOX Y EPIC GAMES) */}
+      {linkedAccountsOpen && (
+        <LinkedAccountsModal
+          onClose={() => setLinkedAccountsOpen(false)}
+          onSteamUpdated={() => setSteamRefreshTick((n) => n + 1)}
+        />
       )}
 
       {/* MODAL: CREAR O RENOMBRAR GRUPO */}

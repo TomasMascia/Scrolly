@@ -18,16 +18,19 @@ import {
 } from "lucide-react";
 import { useScrolly } from "@/context/ScrollyContext";
 import { getAllGenres, slugify } from "@/lib/catalog";
+import { ADMIN_EMAIL, CATALOG_PAGE_SIZE } from "@/lib/config";
 import { GameCard } from "@/components/GameCard";
 import { GameImage } from "@/components/GameImage";
+import { PlatformIcon } from "@/components/PlatformIcon";
 import type { SteamCatalogItem } from "@/app/api/steam-explore/route";
+import type { EpicCatalogItem } from "@/app/api/epic-explore/route";
 
 type SortMode = "featured" | "rating" | "reviews" | "title";
-type CatalogSource = "scrolly" | "steam";
+type CatalogSource = "scrolly" | "steam" | "epic";
 type SteamCategory = "top_sellers" | "specials" | "new_releases";
+type EpicCategory = "free_games" | "deals";
 
-const ADMIN_EMAIL = "tomasgump6@gmail.com";
-const PAGE_SIZE = 24;
+const PAGE_SIZE = CATALOG_PAGE_SIZE;
 const CATALOG_STATE_KEY = "scrolly_catalogo_state_v1";
 
 interface SavedCatalogState {
@@ -52,7 +55,12 @@ function readSavedCatalogState(): SavedCatalogState | null {
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<SavedCatalogState>;
     memoryCatalogState = {
-      source: parsed.source === "steam" ? "steam" : "scrolly",
+      source:
+        parsed.source === "steam"
+          ? "steam"
+          : parsed.source === "epic"
+          ? "epic"
+          : "scrolly",
       query: typeof parsed.query === "string" ? parsed.query : "",
       selectedGenre: typeof parsed.selectedGenre === "string" ? parsed.selectedGenre : "Todos",
       sortBy:
@@ -113,7 +121,13 @@ export default function CatalogoPage() {
   );
   const [steamItems, setSteamItems] = useState<SteamCatalogItem[]>([]);
   const [steamLoading, setSteamLoading] = useState(false);
-  const [importingId, setImportingId] = useState<number | null>(null);
+  const [importingId, setImportingId] = useState<number | string | null>(null);
+
+  // Estado Base de Epic Games (Secundaria en vivo)
+  const [epicQuery, setEpicQuery] = useState("");
+  const [epicCategory, setEpicCategory] = useState<EpicCategory>("free_games");
+  const [epicItems, setEpicItems] = useState<EpicCatalogItem[]>([]);
+  const [epicLoading, setEpicLoading] = useState(false);
 
   const prevFilterKeyRef = useRef(`${query}||${selectedGenre}||${sortBy}`);
   const isRestoringScrollRef = useRef(false);
@@ -323,6 +337,39 @@ export default function CatalogoPage() {
     };
   }, [source, steamCategory, steamQuery]);
 
+  // Consultar Epic Games Store en vivo solo cuando el usuario abre la pestaña Epic Games
+  useEffect(() => {
+    if (source !== "epic") return;
+    let active = true;
+    setEpicLoading(true);
+    const delay = epicQuery.trim() ? 350 : 0;
+
+    const timer = setTimeout(() => {
+      const params = new URLSearchParams();
+      if (epicQuery.trim().length >= 2) {
+        params.set("q", epicQuery.trim());
+      } else {
+        params.set("category", epicCategory);
+      }
+
+      fetch(`/api/epic-explore?${params.toString()}`)
+        .then((r) => (r.ok ? r.json() : { items: [] }))
+        .then((data) => {
+          if (!active) return;
+          setEpicItems(data.items ?? []);
+          setEpicLoading(false);
+        })
+        .catch(() => {
+          if (active) setEpicLoading(false);
+        });
+    }, delay);
+
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [source, epicCategory, epicQuery]);
+
   const visibleGames = useMemo(
     () => filtered.slice(0, visibleCount),
     [filtered, visibleCount]
@@ -369,6 +416,24 @@ export default function CatalogoPage() {
   };
 
   // Importación 1-clic desde Steam hacia la base MAIN de Scrolly (solo Admin)
+  const handleAdminImportFromEpic = async (item: EpicCatalogItem) => {
+    if (!isAdmin) return;
+    setImportingId(item.id);
+    const numericPrice = item.isFree
+      ? 0
+      : Number(item.priceFormatted.replace(/[^0-9.]/g, "")) || 0;
+    const res = await addGame({
+      title: item.title,
+      genre: ["Acción", "Aventura"],
+      price: numericPrice,
+      image: item.image,
+      banner: item.image,
+      description: item.description || undefined,
+    });
+    setImportingId(null);
+    if (res.error) notify(res.error, "error");
+  };
+
   const handleAdminImportFromSteam = async (item: SteamCatalogItem) => {
     setImportingId(item.steamAppId);
     let description = "";
@@ -443,7 +508,9 @@ export default function CatalogoPage() {
           <p className="text-[11px] uppercase tracking-[0.2em] text-[#7a7a80]">
             {source === "scrolly"
               ? "Base principal · Scrolly"
-              : "Catálogo externo en vivo · Steam API"}
+              : source === "steam"
+              ? "Catálogo externo en vivo · Steam API"
+              : "Catálogo externo en vivo · Epic Games Store"}
           </p>
           <h1 className="text-2xl font-medium text-white mt-1">
             {source === "scrolly" ? (
@@ -453,8 +520,10 @@ export default function CatalogoPage() {
                   ({filtered.length})
                 </span>
               </>
-            ) : (
+            ) : source === "steam" ? (
               "Explorar base de Steam"
+            ) : (
+              "Explorar Epic Games"
             )}
           </h1>
         </div>
@@ -511,14 +580,26 @@ export default function CatalogoPage() {
                 : "text-[#a1a1a6] hover:text-white"
             }`}
           >
-            <Globe className="w-3.5 h-3.5" />
-            <span>Explorar Steam (En vivo)</span>
+            <PlatformIcon brand="steam" className="w-3.5 h-3.5" />
+            <span>Steam</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setSource("epic")}
+            className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-md text-xs transition-colors cursor-pointer ${
+              source === "epic"
+                ? "bg-white text-[#121212] font-medium"
+                : "text-[#a1a1a6] hover:text-white"
+            }`}
+          >
+            <PlatformIcon brand="epic" className="w-3.5 h-3.5" />
+            <span>Epic Games</span>
           </button>
         </div>
 
-        {source === "steam" && (
+        {source !== "scrolly" && (
           <p className="text-[11px] text-[#7a7a80]">
-            Catálogo en tiempo real de Steam · Tu base principal sigue siendo Scrolly.
+            Catálogo en tiempo real de {source === "steam" ? "Steam" : "Epic Games Store"} · Tu base principal sigue siendo Scrolly.
           </p>
         )}
       </div>
@@ -769,6 +850,156 @@ export default function CatalogoPage() {
                             onClick={() => {
                               setSuggestTitle(item.title);
                               setSuggestPlatform("PC / Steam");
+                              setSuggestNote(item.storeUrl);
+                              setShowSuggestModal(true);
+                            }}
+                            className="inline-flex items-center gap-1 text-[11px] px-3 py-1 rounded-full border border-white/15 text-[#c8c8cc] hover:text-white hover:border-white/35 transition-colors cursor-pointer"
+                          >
+                            <Mail className="w-3 h-3" />
+                            Sugerir a Scrolly
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ================================================================= */}
+      {/* VISTA 3: EXPLORADOR EN VIVO DE EPIC GAMES STORE                   */}
+      {/* ================================================================= */}
+      {source === "epic" && (
+        <div className="mt-6 space-y-6">
+          <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3">
+            <div className="relative flex-1">
+              <Search className="w-4 h-4 text-[#6e6e73] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={epicQuery}
+                onChange={(e) => setEpicQuery(e.target.value)}
+                placeholder="Buscar juegos en Epic Games Store..."
+                className="w-full bg-[#1a1a1a] border border-white/[0.08] rounded-md pl-10 pr-4 py-2.5 text-sm text-white placeholder:text-[#6e6e73] focus:outline-none focus:border-white/25"
+              />
+            </div>
+
+            {!epicQuery.trim() && (
+              <div className="flex items-center gap-1.5">
+                {(
+                  [
+                    { id: "free_games", label: "Gratis esta semana" },
+                    { id: "deals", label: "Ofertas Epic" },
+                  ] as const
+                ).map((cat) => (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setEpicCategory(cat.id)}
+                    className={`px-3.5 py-2 rounded-md text-xs transition-colors cursor-pointer ${
+                      epicCategory === cat.id
+                        ? "bg-white text-[#121212] font-medium"
+                        : "bg-[#1a1a1a] border border-white/[0.08] text-[#a1a1a6] hover:text-white"
+                    }`}
+                  >
+                    {cat.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {epicLoading ? (
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-3.5 gap-y-6 sm:gap-x-7 sm:gap-y-9 pt-4">
+              {Array.from({ length: 8 }).map((_, idx) => (
+                <div key={idx} className="space-y-3">
+                  <div className="aspect-video rounded-md bg-white/[0.05] animate-pulse" />
+                  <div className="h-3.5 w-2/3 mx-auto rounded bg-white/[0.05] animate-pulse" />
+                </div>
+              ))}
+            </div>
+          ) : epicItems.length === 0 ? (
+            <div className="py-20 text-center text-sm text-[#7a7a80]">
+              No encontramos resultados en Epic Games Store para tu búsqueda.
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-3.5 gap-y-6 sm:gap-x-7 sm:gap-y-9 pt-2">
+              {epicItems.map((item) => {
+                const existingScrolly = scrollyBySlug.get(slugify(item.title));
+                return (
+                  <article key={item.id} className="group flex flex-col">
+                    <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[6px] bg-[#1c1c1e] ring-1 ring-white/[0.07] transition-all duration-300 group-hover:ring-white/25">
+                      <GameImage
+                        src={item.image}
+                        alt={item.title}
+                        fallbackSlug={slugify(item.title)}
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                      />
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/20" />
+
+                      <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5">
+                        {existingScrolly ? (
+                          <span className="px-2 py-0.5 rounded-full bg-white text-[#121212] text-[10px] font-medium">
+                            En Scrolly
+                          </span>
+                        ) : (
+                          <span className="px-2 py-0.5 rounded-full bg-black/75 border border-white/15 text-[#d4d4d8] text-[10px]">
+                            Epic Games
+                          </span>
+                        )}
+                        {item.discountPercent > 0 && (
+                          <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-[10px] font-medium">
+                            {item.isFree ? "GRATIS" : `-${item.discountPercent}%`}
+                          </span>
+                        )}
+                      </div>
+
+                      <span className="absolute bottom-2.5 left-2.5 text-[11px] font-medium text-white bg-black/70 px-2 py-0.5 rounded">
+                        {item.priceFormatted}
+                      </span>
+
+                      <a
+                        href={item.storeUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="Abrir en Epic Games Store"
+                        className="absolute bottom-2.5 right-2.5 p-1.5 rounded-full bg-black/75 border border-white/15 text-[#d4d4d8] hover:text-white hover:border-white/35 transition-colors"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                    </div>
+
+                    <div className="mt-3 text-center space-y-2">
+                      <h3 className="text-[13px] text-[#e4e4e7] line-clamp-1 px-2">
+                        {item.title}
+                      </h3>
+
+                      <div className="flex items-center justify-center gap-2">
+                        {existingScrolly ? (
+                          <Link
+                            href={`/juego/${existingScrolly.slug}`}
+                            className="text-[11px] px-3 py-1 rounded-full border border-white/15 text-white hover:bg-white hover:text-[#121212] transition-colors"
+                          >
+                            Ver ficha en Scrolly
+                          </Link>
+                        ) : isAdmin ? (
+                          <button
+                            type="button"
+                            disabled={importingId === item.id}
+                            onClick={() => handleAdminImportFromEpic(item)}
+                            className="inline-flex items-center gap-1 text-[11px] px-3 py-1 rounded-full bg-white text-[#121212] font-medium hover:bg-neutral-200 disabled:opacity-50 transition-colors cursor-pointer"
+                          >
+                            <Plus className="w-3 h-3" />
+                            {importingId === item.id ? "Importando..." : "Sumar a mi base"}
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSuggestTitle(item.title);
+                              setSuggestPlatform("PC / Epic Games");
                               setSuggestNote(item.storeUrl);
                               setShowSuggestModal(true);
                             }}

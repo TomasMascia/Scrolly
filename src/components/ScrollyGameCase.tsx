@@ -3,6 +3,7 @@
 import React, { memo, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Disc3, Maximize2, Rotate3d, RotateCcw, Star, X } from "lucide-react";
+import { PlatformIcon, type PlatformBrand } from "@/components/PlatformIcon";
 
 export interface ScrollyGameCaseRatings {
   scrollyAvg: number;
@@ -10,6 +11,7 @@ export interface ScrollyGameCaseRatings {
   playstation?: { ratingOutOf5: number | null; ratingCount: number } | null;
   steam?: { ratingPercent: number | null; ratingText?: string | null } | null;
   xbox?: { ratingOutOf5: number | null; ratingCount: number } | null;
+  epic?: { ratingOutOf5?: number | null } | null;
   metacritic?: { score: number } | null;
 }
 
@@ -477,24 +479,24 @@ const OrbitBox = memo(function OrbitBox({
                 <div className="h-[1.5px] w-full bg-[#153678]" />
               </div>
 
-              {/* Contenido trasero: Título + Clasificaciones + Descripción + 3 Fotos */}
+              {/* Contenido trasero: Título + Clasificaciones (2 columnas de 3) + Descripción + 3 Fotos */}
               <div
-                className={`relative z-10 flex-1 min-h-0 flex flex-col justify-between ${
-                  zoomed ? "p-4 gap-3" : "p-2.5 gap-2"
+                className={`relative z-10 flex-1 min-h-0 flex flex-col justify-between overflow-hidden ${
+                  zoomed ? "p-3.5 gap-2.5" : "p-2 gap-1.5"
                 }`}
               >
-                <div>
+                <div className="min-w-0 shrink-0">
                   <h3
                     className={`${
-                      zoomed ? "text-base" : "text-[11px]"
-                    } font-semibold text-white tracking-tight leading-tight line-clamp-1`}
+                      zoomed ? "text-[15px]" : "text-[10.5px]"
+                    } font-semibold text-white tracking-tight leading-tight truncate`}
                   >
                     {title}
                   </h3>
                   {(developer || releaseDate) && (
                     <p
                       className={`${
-                        zoomed ? "text-[10px]" : "text-[7.5px]"
+                        zoomed ? "text-[9.5px]" : "text-[7px]"
                       } text-[#9aa3b5] mt-0.5 truncate`}
                     >
                       {[developer, releaseDate].filter(Boolean).join(" · ")}
@@ -502,127 +504,144 @@ const OrbitBox = memo(function OrbitBox({
                   )}
                 </div>
 
-                {/* Clasificaciones */}
-                <div
-                  className={`rounded-md border border-white/12 bg-black/40 ${
-                    zoomed ? "p-2.5 space-y-1.5" : "p-1.5 space-y-1"
-                  }`}
-                >
-                  <p
-                    className={`${
-                      zoomed ? "text-[8.5px]" : "text-[6.5px]"
-                    } uppercase tracking-[0.2em] text-[#8c96ab]`}
-                  >
-                    Clasificaciones
-                  </p>
-                  <div className="grid grid-cols-2 gap-1.5">
-                    <div
-                      className={`rounded bg-white/[0.06] border border-white/10 ${
-                        zoomed ? "px-2 py-1.5" : "px-1.5 py-1"
-                      }`}
-                    >
-                      <p
-                        className={`${
-                          zoomed ? "text-[8px]" : "text-[6px]"
-                        } uppercase tracking-wider text-[#9ea7ba]`}
-                      >
-                        Scrolly
-                      </p>
-                      <p
-                        className={`${
-                          zoomed ? "text-xs" : "text-[9px]"
-                        } font-semibold text-white flex items-center gap-1 tabular-nums`}
-                      >
-                        <Star
-                          className={`${
-                            zoomed ? "w-3 h-3" : "w-2.5 h-2.5"
-                          } text-[#f5c518] fill-[#f5c518]`}
-                        />
-                        {ratings.scrollyAvg > 0
-                          ? `${ratings.scrollyAvg.toFixed(1)}/10`
-                          : "Sin calif."}
-                      </p>
-                    </div>
+                {/* Clasificaciones dinámicas: Scrolly siempre visible + solo plataformas disponibles */}
+                {(() => {
+                  const items: Array<{
+                    key: string;
+                    brand?: PlatformBrand;
+                    label: string;
+                    labelClass: string;
+                    value: string;
+                    highlight?: boolean;
+                  }> = [
+                    {
+                      key: "scrolly",
+                      label: "Scrolly",
+                      labelClass: "text-[#a5aec0]",
+                      value: ratings.scrollyAvg > 0 ? `${ratings.scrollyAvg.toFixed(1)}/10` : "—",
+                      highlight: true,
+                    },
+                  ];
 
-                    <div
-                      className={`rounded bg-white/[0.04] border border-white/[0.07] ${
-                        zoomed ? "px-2 py-1.5" : "px-1.5 py-1"
-                      }`}
-                    >
-                      <p
-                        className={`${
-                          zoomed ? "text-[8px]" : "text-[6px]"
-                        } uppercase tracking-wider text-sky-300/85`}
-                      >
-                        PlayStation
-                      </p>
-                      <p
-                        className={`${
-                          zoomed ? "text-xs" : "text-[9px]"
-                        } font-semibold text-white tabular-nums`}
-                      >
-                        {ratings.playstation?.ratingOutOf5
-                          ? `${ratings.playstation.ratingOutOf5.toFixed(1)}/5`
-                          : "—"}
-                      </p>
-                    </div>
+                  if (ratings.playstation?.ratingOutOf5) {
+                    items.push({
+                      key: "ps",
+                      brand: "playstation",
+                      label: "PlayStation",
+                      labelClass: "text-[#c8cdd8]",
+                      value: `${ratings.playstation.ratingOutOf5.toFixed(1)}/5`,
+                    });
+                  }
 
-                    <div
-                      className={`rounded bg-white/[0.04] border border-white/[0.07] ${
-                        zoomed ? "px-2 py-1.5" : "px-1.5 py-1"
-                      }`}
-                    >
-                      <p
-                        className={`${
-                          zoomed ? "text-[8px]" : "text-[6px]"
-                        } uppercase tracking-wider text-[#a1a9ba]`}
-                      >
-                        Steam
-                      </p>
-                      <p
-                        className={`${
-                          zoomed ? "text-xs" : "text-[9px]"
-                        } font-semibold text-white tabular-nums`}
-                      >
-                        {ratings.steam?.ratingPercent
-                          ? `${ratings.steam.ratingPercent}% pos.`
-                          : "—"}
-                      </p>
-                    </div>
+                  if (ratings.steam?.ratingPercent) {
+                    items.push({
+                      key: "steam",
+                      brand: "steam",
+                      label: "Steam",
+                      labelClass: "text-[#c8cdd8]",
+                      value: `${ratings.steam.ratingPercent}% pos.`,
+                    });
+                  }
 
+                  if (ratings.xbox?.ratingOutOf5) {
+                    items.push({
+                      key: "xbox",
+                      brand: "xbox",
+                      label: "Xbox",
+                      labelClass: "text-[#c8cdd8]",
+                      value: `${ratings.xbox.ratingOutOf5.toFixed(1)}/5`,
+                    });
+                  }
+
+                  if (ratings.epic?.ratingOutOf5) {
+                    items.push({
+                      key: "epic",
+                      brand: "epic",
+                      label: "Epic Games",
+                      labelClass: "text-[#c8cdd8]",
+                      value: `${ratings.epic.ratingOutOf5.toFixed(1)}/5`,
+                    });
+                  }
+
+                  if (ratings.metacritic) {
+                    items.push({
+                      key: "mc",
+                      brand: "metacritic",
+                      label: "Metacritic",
+                      labelClass: "text-[#c8cdd8]",
+                      value: `${ratings.metacritic.score}/100`,
+                    });
+                  }
+
+                  return (
                     <div
-                      className={`rounded bg-white/[0.04] border border-white/[0.07] ${
-                        zoomed ? "px-2 py-1.5" : "px-1.5 py-1"
+                      className={`shrink-0 rounded-md border border-white/12 bg-black/40 overflow-hidden ${
+                        zoomed ? "p-2 space-y-1.5" : "p-1.5 space-y-1"
                       }`}
                     >
                       <p
                         className={`${
                           zoomed ? "text-[8px]" : "text-[6px]"
-                        } uppercase tracking-wider text-emerald-300/85`}
+                        } uppercase tracking-[0.18em] text-[#8c96ab] truncate`}
                       >
-                        {ratings.xbox?.ratingOutOf5 ? "Xbox" : "Metacritic"}
+                        Clasificaciones
                       </p>
-                      <p
-                        className={`${
-                          zoomed ? "text-xs" : "text-[9px]"
-                        } font-semibold text-white tabular-nums`}
+                      <div
+                        className={`grid ${
+                          items.length === 1 ? "grid-cols-1" : "grid-cols-2"
+                        } ${zoomed ? "gap-1.5" : "gap-1"}`}
                       >
-                        {ratings.xbox?.ratingOutOf5
-                          ? `${ratings.xbox.ratingOutOf5.toFixed(1)}/5`
-                          : ratings.metacritic
-                          ? `${ratings.metacritic.score}/100`
-                          : "—"}
-                      </p>
+                        {items.map((item) => (
+                          <div
+                            key={item.key}
+                            className={`min-w-0 overflow-hidden rounded border ${
+                              item.highlight
+                                ? "bg-white/[0.06] border-white/10"
+                                : "bg-white/[0.04] border-white/[0.07]"
+                            } ${zoomed ? "px-2 py-1" : "px-1.5 py-[3px]"}`}
+                          >
+                            <p
+                              className={`${
+                                zoomed ? "text-[7.5px]" : "text-[5.5px]"
+                              } uppercase tracking-wider truncate flex items-center gap-1 ${item.labelClass}`}
+                            >
+                              {item.brand && (
+                                <PlatformIcon
+                                  brand={item.brand}
+                                  className={`${
+                                    zoomed ? "w-2.5 h-2.5" : "w-2 h-2"
+                                  } text-white`}
+                                />
+                              )}
+                              <span className="truncate">{item.label}</span>
+                            </p>
+                            <p
+                              className={`${
+                                zoomed ? "text-[11px]" : "text-[8.5px]"
+                              } font-semibold text-white flex items-center gap-0.5 tabular-nums truncate`}
+                            >
+                              {item.highlight && (
+                                <Star
+                                  className={`${
+                                    zoomed ? "w-2.5 h-2.5" : "w-2 h-2"
+                                  } text-[#f5c518] fill-[#f5c518] shrink-0`}
+                                />
+                              )}
+                              <span className="truncate">{item.value}</span>
+                            </p>
+                          </div>
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                </div>
+                  );
+                })()}
 
                 {/* Descripción */}
                 <p
-                  className={`${
+                  className={`min-w-0 overflow-hidden ${
                     zoomed
-                      ? "text-[11px] leading-relaxed line-clamp-5"
-                      : "text-[8px] leading-[1.4] line-clamp-4"
+                      ? "text-[10.5px] leading-[1.45] line-clamp-4"
+                      : "text-[7.5px] leading-[1.35] line-clamp-3"
                   } text-[#c8cdd8]`}
                 >
                   {description ||

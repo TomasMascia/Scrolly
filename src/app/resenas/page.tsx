@@ -2,9 +2,9 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
-import { Star, Plus, X, Pin, Search, Heart } from "lucide-react";
+import { Plus, X, Search } from "lucide-react";
 import { useScrolly } from "@/context/ScrollyContext";
-import { GameImage } from "@/components/GameImage";
+import { ReviewCard } from "@/components/ReviewCard";
 import { StarRatingSelector } from "@/components/RatingStar";
 
 export default function ResenasPage() {
@@ -15,10 +15,7 @@ export default function ResenasPage() {
     isAuthenticated,
     getGameById,
     upsertReview,
-    toggleFeaturedReview,
     getReviewLikeCount,
-    hasLikedReview,
-    toggleReviewLike,
   } = useScrolly();
 
   const [query, setQuery] = useState("");
@@ -138,119 +135,15 @@ export default function ResenasPage() {
 
       {/* Feed simétrico */}
       <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
-        {filtered.map((rev) => {
-          const game = getGameById(rev.gameId);
-          const isMine = profile?.id === rev.userId;
-          const isPinned = Boolean(profile?.featuredReviewIds.includes(rev.id));
-
-          return (
-            <article
-              key={rev.id}
-              className="rounded-xl border border-white/[0.07] bg-[#181818] overflow-hidden flex flex-col justify-between transition-colors hover:border-white/15"
-            >
-              <div>
-                {/* Cabecera con juego 16:9 */}
-                {game && (
-                  <Link
-                    href={`/juego/${game.slug}`}
-                    className="group flex items-center gap-3 sm:gap-4 p-3.5 sm:p-4 border-b border-white/[0.06] bg-[#151515]"
-                  >
-                    <div className="w-20 sm:w-24 aspect-video rounded overflow-hidden bg-[#121212] shrink-0">
-                      <GameImage
-                        src={game.image}
-                        alt={game.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                      />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h2 className="text-sm font-medium text-white group-hover:underline underline-offset-4 truncate">
-                        {game.title}
-                      </h2>
-                      <p className="text-[11px] text-[#7a7a80] mt-0.5 truncate">
-                        {game.genre.join(" · ")}
-                      </p>
-                    </div>
-                    <div className="inline-flex items-center gap-1 rounded-full bg-black/60 border border-white/10 px-2.5 py-1 text-xs font-semibold text-white tabular-nums shrink-0">
-                      <Star className="w-3.5 h-3.5 text-[#f5c518] fill-[#f5c518]" />
-                      {rev.rating}
-                      <span className="text-[#7a7a80] font-normal">/10</span>
-                    </div>
-                  </Link>
-                )}
-
-                {/* Cuerpo de reseña */}
-                <div className="p-5 space-y-2.5">
-                  {rev.title && (
-                    <h3 className="text-sm font-medium text-[#f2f2f2]">{rev.title}</h3>
-                  )}
-                  <p className="text-sm text-[#a8a8b0] leading-relaxed whitespace-pre-line">
-                    {rev.body}
-                  </p>
-                </div>
-              </div>
-
-              {/* Pie de reseña */}
-              <div className="px-5 py-3.5 border-t border-white/[0.05] flex items-center justify-between text-xs text-[#7a7a80]">
-                <div className="flex items-center gap-2">
-                  <Link
-                    href={`/u/${rev.authorUsername}`}
-                    className="inline-flex items-center gap-2 hover:text-white transition-colors"
-                  >
-                    {rev.authorAvatar ? (
-                      <img
-                        src={rev.authorAvatar}
-                        alt={rev.authorName}
-                        className="w-5 h-5 rounded-full object-cover"
-                      />
-                    ) : (
-                      <span className="w-5 h-5 rounded-full bg-white/10 text-[10px] text-white flex items-center justify-center uppercase">
-                        {rev.authorName.charAt(0)}
-                      </span>
-                    )}
-                    <span className="text-[#c8c8cc] hover:text-white">{rev.authorName}</span>
-                  </Link>
-                  <span>·</span>
-                  <span>{new Date(rev.createdAt).toLocaleDateString("es-AR")}</span>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => toggleReviewLike(rev.id)}
-                    title={hasLikedReview(rev.id) ? "Quitar like" : "Dar like"}
-                    className={`inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full border transition-colors cursor-pointer ${
-                      hasLikedReview(rev.id)
-                        ? "border-rose-400/40 bg-rose-500/15 text-rose-300"
-                        : "border-white/10 text-[#8e8e93] hover:text-white hover:border-white/25"
-                    }`}
-                  >
-                    <Heart
-                      className={`w-3 h-3 ${
-                        hasLikedReview(rev.id) ? "fill-rose-400 text-rose-400" : ""
-                      }`}
-                    />
-                    <span className="tabular-nums">{getReviewLikeCount(rev.id)}</span>
-                  </button>
-
-                  {isMine && (
-                    <button
-                      type="button"
-                      onClick={() => toggleFeaturedReview(rev.id)}
-                      className={`inline-flex items-center gap-1 text-[11px] px-2 py-1 rounded transition-colors cursor-pointer ${
-                        isPinned
-                          ? "text-[#f5c518] bg-[#f5c518]/10"
-                          : "text-[#8e8e93] hover:text-white"
-                      }`}
-                    >
-                      <Pin className="w-3 h-3" />
-                      {isPinned ? "Fijada en perfil" : "Fijar en perfil"}
-                    </button>
-                  )}
-                </div>
-              </div>
-            </article>
-          );
-        })}
+        {filtered.map((rev) => (
+          <ReviewCard
+            key={rev.id}
+            review={rev}
+            game={getGameById(rev.gameId)}
+            showAuthor
+            showPinAction={profile?.id === rev.userId}
+          />
+        ))}
       </div>
 
       {/* Modal nueva reseña */}

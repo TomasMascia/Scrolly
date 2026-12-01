@@ -1,16 +1,9 @@
 import catalogData from "../../data/scrolly_catalog.json";
 import type { Game, Review, UserGroup, Profile } from "@/types/scrolly";
+import { slugify } from "@/lib/gameUtils";
 
+export { slugify };
 export const INITIAL_GAMES: Game[] = catalogData as Game[];
-
-export function slugify(text: string): string {
-  return text
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
 
 export function getYouTubeEmbedUrl(url?: string | null): string | null {
   if (!url) return null;

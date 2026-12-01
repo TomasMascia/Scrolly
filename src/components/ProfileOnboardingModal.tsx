@@ -12,7 +12,6 @@ import {
   Search,
 } from "lucide-react";
 import { useScrolly } from "@/context/ScrollyContext";
-import { AVATAR_PRESETS, BANNER_PRESETS } from "@/lib/presets";
 import { GameImage } from "@/components/GameImage";
 
 interface ProfileOnboardingModalProps {
@@ -35,9 +34,7 @@ export function ProfileOnboardingModal({ onClose }: ProfileOnboardingModalProps)
   const [username, setUsername] = useState(profile?.username ?? "");
   const [bio, setBio] = useState(profile?.bio ?? "");
   const [avatarUrl, setAvatarUrl] = useState(profile?.avatarUrl ?? "");
-  const [bannerUrl, setBannerUrl] = useState(
-    profile?.bannerUrl ?? BANNER_PRESETS[0].url
-  );
+  const [bannerUrl, setBannerUrl] = useState(profile?.bannerUrl ?? "");
   const [bannerPosition, setBannerPosition] = useState(profile?.bannerPosition ?? 50);
   const [showcaseTitle, setShowcaseTitle] = useState(
     profile?.showcaseTitle || "Mis preferidos"
@@ -213,16 +210,35 @@ export function ProfileOnboardingModal({ onClose }: ProfileOnboardingModalProps)
             </div>
           </div>
 
-          {/* PASO 1: FOTO DE PERFIL + PORTADA 3:1 */}
+          {/* PASO 1: FOTO DE PERFIL + PORTADA 3:1 (Desde tu PC o link HTTP) */}
           {step === 1 && (
             <div className="space-y-6">
               {/* Foto de perfil */}
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
                   <label className="text-xs font-medium text-[#e4e4e7]">
                     Foto de perfil (Avatar)
                   </label>
-                  <label className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md bg-white text-[#121212] font-medium hover:bg-neutral-200 transition-colors cursor-pointer">
+                  {avatarUrl && (
+                    <button
+                      type="button"
+                      onClick={() => setAvatarUrl("")}
+                      className="text-[11px] text-red-300 hover:text-red-200 cursor-pointer"
+                    >
+                      Quitar foto
+                    </button>
+                  )}
+                </div>
+
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <input
+                    type="url"
+                    value={avatarUrl}
+                    onChange={(e) => setAvatarUrl(e.target.value)}
+                    placeholder="Pegá un link https://... de tu foto"
+                    className="flex-1 min-w-0 bg-[#121212] border border-white/10 rounded-md px-3 py-2 text-xs text-white placeholder:text-[#6e6e73] focus:outline-none focus:border-white/30"
+                  />
+                  <label className="inline-flex items-center justify-center gap-1.5 text-xs px-3.5 py-2 rounded-md bg-white text-[#121212] font-medium hover:bg-neutral-200 transition-colors cursor-pointer shrink-0">
                     <Upload className="w-3.5 h-3.5" />
                     <span>{uploading === "avatar" ? "Subiendo..." : "Subir desde tu PC"}</span>
                     <input
@@ -233,42 +249,36 @@ export function ProfileOnboardingModal({ onClose }: ProfileOnboardingModalProps)
                     />
                   </label>
                 </div>
-
-                <div className="grid grid-cols-4 sm:grid-cols-8 gap-2.5">
-                  {AVATAR_PRESETS.map((preset) => {
-                    const active = avatarUrl === preset.url;
-                    return (
-                      <button
-                        key={preset.label}
-                        type="button"
-                        onClick={() => setAvatarUrl(preset.url)}
-                        title={preset.label}
-                        className={`relative aspect-square rounded-full overflow-hidden border-2 transition-all cursor-pointer ${
-                          active
-                            ? "border-white scale-105"
-                            : "border-white/10 opacity-75 hover:opacity-100"
-                        }`}
-                      >
-                        <img
-                          src={preset.url}
-                          alt={preset.label}
-                          className="w-full h-full object-cover"
-                        />
-                      </button>
-                    );
-                  })}
-                </div>
               </div>
 
-              {/* Portada alargada estilo Twitter / X */}
-              <div className="space-y-3 pt-4 border-t border-white/[0.06]">
-                <div className="flex items-center justify-between">
+              {/* Portada alargada */}
+              <div className="space-y-2.5 pt-4 border-t border-white/[0.06]">
+                <div className="flex items-center justify-between gap-2">
                   <label className="text-xs font-medium text-[#e4e4e7]">
-                    Portada alargada (3:1 estilo Twitter/X)
+                    Portada alargada (3:1)
                   </label>
-                  <label className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md border border-white/15 text-white hover:bg-white hover:text-[#121212] transition-colors cursor-pointer">
+                  {bannerUrl && (
+                    <button
+                      type="button"
+                      onClick={() => setBannerUrl("")}
+                      className="text-[11px] text-red-300 hover:text-red-200 cursor-pointer"
+                    >
+                      Quitar portada
+                    </button>
+                  )}
+                </div>
+
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <input
+                    type="url"
+                    value={bannerUrl}
+                    onChange={(e) => setBannerUrl(e.target.value)}
+                    placeholder="Pegá un link https://... de tu portada"
+                    className="flex-1 min-w-0 bg-[#121212] border border-white/10 rounded-md px-3 py-2 text-xs text-white placeholder:text-[#6e6e73] focus:outline-none focus:border-white/30"
+                  />
+                  <label className="inline-flex items-center justify-center gap-1.5 text-xs px-3.5 py-2 rounded-md border border-white/15 text-white hover:bg-white hover:text-[#121212] transition-colors cursor-pointer shrink-0">
                     <Camera className="w-3.5 h-3.5" />
-                    <span>{uploading === "banner" ? "Subiendo..." : "Subir portada"}</span>
+                    <span>{uploading === "banner" ? "Subiendo..." : "Subir desde tu PC"}</span>
                     <input
                       type="file"
                       accept="image/*"
@@ -276,33 +286,6 @@ export function ProfileOnboardingModal({ onClose }: ProfileOnboardingModalProps)
                       onChange={(e) => handleUpload(e, "banner")}
                     />
                   </label>
-                </div>
-
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                  {BANNER_PRESETS.map((preset) => {
-                    const active = bannerUrl === preset.url;
-                    return (
-                      <button
-                        key={preset.label}
-                        type="button"
-                        onClick={() => setBannerUrl(preset.url)}
-                        className={`relative aspect-[16/9] rounded-md overflow-hidden border transition-all cursor-pointer ${
-                          active
-                            ? "border-white ring-1 ring-white"
-                            : "border-white/10 opacity-75 hover:opacity-100"
-                        }`}
-                      >
-                        <img
-                          src={preset.url}
-                          alt={preset.label}
-                          className="w-full h-full object-cover"
-                        />
-                        <span className="absolute inset-x-0 bottom-0 bg-black/70 px-1.5 py-0.5 text-[10px] text-[#e4e4e7] truncate">
-                          {preset.label}
-                        </span>
-                      </button>
-                    );
-                  })}
                 </div>
 
                 {bannerUrl && (

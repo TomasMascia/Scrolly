@@ -17,6 +17,8 @@ export interface GameWithStats extends Game {
   reviewCount: number;
 }
 
+export type ReviewSource = "scrolly" | "steam" | "xbox" | "epic";
+
 export interface Profile {
   id: string;
   username: string;
@@ -30,6 +32,9 @@ export interface Profile {
   featuredGameIds: number[];
   featuredReviewIds: string[];
   onboardingCompleted: boolean;
+  steamId?: string | null;
+  xboxGamertag?: string | null;
+  epicUsername?: string | null;
 }
 
 export interface Review {
@@ -42,6 +47,7 @@ export interface Review {
   rating: number; // 1 to 10
   title: string;
   body: string;
+  source?: ReviewSource;
   createdAt: string;
 }
 

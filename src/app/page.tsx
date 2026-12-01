@@ -18,6 +18,7 @@ import {
 import { useScrolly } from "@/context/ScrollyContext";
 import { GameCard } from "@/components/GameCard";
 import { GameImage } from "@/components/GameImage";
+import { ReviewLikeButton, ReviewSourceTag } from "@/components/ReviewCard";
 import { GroupPickerModal } from "@/components/GroupPickerModal";
 import { getYouTubeEmbedUrl } from "@/lib/catalog";
 import type { GameWithStats } from "@/types/scrolly";
@@ -183,23 +184,29 @@ export default function HomePage() {
           onMouseLeave={() => setHeroPaused(false)}
           className="relative w-full h-[60vh] min-h-[430px] sm:h-[76vh] sm:min-h-[540px] max-h-[820px] overflow-hidden bg-[#0e0e0e]"
         >
-          {/* Imagen con Ken Burns sutil y encuadre balanceado para evitar recortes arriba/abajo */}
-          <div key={currentHero.id} className="absolute inset-0 animate-kenburns">
+          {/* Imagen clickeable del carrusel: tocar lleva directo a la ficha del juego */}
+          <Link
+            key={currentHero.id}
+            href={`/juego/${currentHero.slug}`}
+            aria-label={`Abrir ${currentHero.title}`}
+            className="absolute inset-0 block animate-kenburns cursor-pointer"
+          >
             <GameImage
               src={currentHero.banner || currentHero.image}
               alt={currentHero.title}
+              fallbackSlug={currentHero.slug}
               priority
               className="w-full h-full object-cover object-[50%_25%]"
             />
-          </div>
+          </Link>
 
           {/* Capas atmosféricas para fundir el banner con el fondo oscuro #141414 */}
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#141414] via-[#141414]/35 to-black/25" />
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#141414]/85 via-[#141414]/30 to-transparent" />
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#141414] to-transparent" />
 
-          {/* Contenido del Hero */}
-          <div className="relative z-10 h-full max-w-[1160px] mx-auto px-4 sm:px-6 flex flex-col justify-end pb-7 sm:pb-14">
+          {/* Contenido del Hero (pointer-events-none en el contenedor para que la imagen siga siendo clickeable) */}
+          <div className="pointer-events-none relative z-10 h-full max-w-[1160px] mx-auto px-4 sm:px-6 flex flex-col justify-end pb-7 sm:pb-14">
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 sm:gap-8">
               <div key={`copy-${currentHero.id}`} className="max-w-xl space-y-2.5 sm:space-y-3.5 animate-fade-up">
                 <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -234,7 +241,7 @@ export default function HomePage() {
                   </p>
                 )}
 
-                <div className="flex flex-wrap items-center gap-2.5 pt-2">
+                <div className="pointer-events-auto flex flex-wrap items-center gap-2.5 pt-2">
                   <Link
                     href={`/juego/${currentHero.slug}`}
                     className="group/cta inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-white text-[#121212] text-xs font-medium tracking-wide hover:bg-neutral-200 transition-colors"
@@ -267,7 +274,7 @@ export default function HomePage() {
 
               {/* Selector táctil móvil (puntos + flechas) */}
               {heroEntries.length > 1 && (
-                <div className="flex sm:hidden items-center justify-between pt-1">
+                <div className="pointer-events-auto flex sm:hidden items-center justify-between pt-1">
                   <div className="flex items-center gap-1.5">
                     {heroEntries.map(({ game: hg }, idx) => {
                       const isActive = idx === activeHeroIdx;
@@ -307,7 +314,7 @@ export default function HomePage() {
 
               {/* Selector táctil de destacados + barra de progreso sutil (Desktop/Tablet) */}
               {heroEntries.length > 1 && (
-                <div className="hidden sm:flex flex-col items-end gap-3">
+                <div className="pointer-events-auto hidden sm:flex flex-col items-end gap-3">
                   {/* Miniaturas discretas 16:9 */}
                   <div className="flex items-center gap-2">
                     {heroEntries.map(({ game: hg }, idx) => {
@@ -512,12 +519,7 @@ export default function HomePage() {
                       </Link>
                     )}
 
-                    <div className="p-4 space-y-1.5">
-                      {rev.title && (
-                        <p className="text-xs font-medium text-[#ededed] line-clamp-1">
-                          {rev.title}
-                        </p>
-                      )}
+                    <div className="p-4">
                       <p className="text-xs text-[#9e9ea4] leading-relaxed line-clamp-3">
                         &ldquo;{rev.body}&rdquo;
                       </p>
@@ -543,6 +545,7 @@ export default function HomePage() {
                         )}
                         <span className="text-[#c8c8cc] truncate">{rev.authorName}</span>
                       </Link>
+                      <ReviewSourceTag source={rev.source} />
                       {relationLabel && (
                         <span className="px-1.5 py-0.5 rounded bg-white/[0.06] text-[10px] text-[#b4b4ba] shrink-0">
                           {relationLabel}
@@ -550,19 +553,7 @@ export default function HomePage() {
                       )}
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => toggleReviewLike(rev.id)}
-                      title={liked ? "Quitar like" : "Dar like"}
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border transition-colors shrink-0 cursor-pointer ${
-                        liked
-                          ? "border-rose-400/40 bg-rose-500/15 text-rose-300"
-                          : "border-white/10 text-[#8e8e93] hover:text-white hover:border-white/25"
-                      }`}
-                    >
-                      <Heart className={`w-3 h-3 ${liked ? "fill-rose-400 text-rose-400" : ""}`} />
-                      <span className="tabular-nums">{likeCount}</span>
-                    </button>
+                    <ReviewLikeButton reviewId={rev.id} />
                   </div>
                 </article>
               );

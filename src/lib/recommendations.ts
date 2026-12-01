@@ -1,4 +1,5 @@
 import type { GameWithStats } from "@/types/scrolly";
+import { normalizeText } from "@/lib/gameUtils";
 
 interface SagaRule {
   id: string;
@@ -145,16 +146,6 @@ const GENERIC_STEMS = new Set([
   "tom clancy",
   "tom clancys",
 ]);
-
-function normalizeText(str: string): string {
-  return str
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9\s]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
 
 function extractFallbackSagaStem(title: string): { id: string; name: string } | null {
   const cleaned = title
