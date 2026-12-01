@@ -156,28 +156,86 @@ async function fetchAllGamesFromDb() {
   return allRows;
 }
 
+async function fetchAllReviewsWithAuthors() {
+  const supabase = getSupabaseBrowserClient();
+  if (!supabase) return null;
+
+  // 1. Consulta principal especificando explícitamente la FK de autor (evita PGRST201 con review_likes)
+  const joinedRes = await supabase
+    .from("reviews")
+    .select(
+      "id,user_id,game_id,rating,title,body,source,created_at,author:profiles!reviews_user_id_fkey(display_name,username,avatar_url)"
+    )
+    .order("created_at", { ascending: false });
+
+  if (!joinedRes.error && Array.isArray(joinedRes.data)) {
+    return (joinedRes.data as Array<Record<string, unknown>>).map((r) => {
+      const profRaw = r.author as
+        | { display_name?: string; username?: string; avatar_url?: string | null }
+        | Array<{ display_name?: string; username?: string; avatar_url?: string | null }>
+        | null;
+      const prof = Array.isArray(profRaw) ? profRaw[0] : profRaw;
+      const titleStr = String(r.title ?? "");
+      return {
+        id: String(r.id),
+        userId: String(r.user_id),
+        authorName: prof?.display_name ?? "Jugador",
+        authorUsername: prof?.username ?? "jugador",
+        authorAvatar: prof?.avatar_url ?? null,
+        gameId: Number(r.game_id),
+        rating: Number(r.rating),
+        title: titleStr,
+        body: String(r.body ?? ""),
+        source: parseReviewSource(r.source as string | undefined, titleStr),
+        createdAt: String(r.created_at),
+      };
+    });
+  }
+
+  // 2. Respaldo infalible si la FK o la columna `source` cambian: traer reviews y profiles por separado y cruzar en memoria
+  const [{ data: rawReviews }, { data: rawProfiles }] = await Promise.all([
+    supabase.from("reviews").select("*").order("created_at", { ascending: false }),
+    supabase.from("profiles").select("id,display_name,username,avatar_url"),
+  ]);
+
+  if (!Array.isArray(rawReviews)) return null;
+
+  const profById = new Map<
+    string,
+    { display_name?: string; username?: string; avatar_url?: string | null }
+  >();
+  for (const p of rawProfiles ?? []) {
+    profById.set(String(p.id), p);
+  }
+
+  return rawReviews.map((r) => {
+    const prof = profById.get(String(r.user_id));
+    const titleStr = String(r.title ?? "");
+    return {
+      id: String(r.id),
+      userId: String(r.user_id),
+      authorName: prof?.display_name ?? "Jugador",
+      authorUsername: prof?.username ?? "jugador",
+      authorAvatar: prof?.avatar_url ?? null,
+      gameId: Number(r.game_id),
+      rating: Number(r.rating),
+      title: titleStr,
+      body: String(r.body ?? ""),
+      source: parseReviewSource(r.source as string | undefined, titleStr),
+      createdAt: String(r.created_at),
+    };
+  });
+}
+
 export async function fetchGlobalData() {
   const supabase = getSupabaseBrowserClient();
   if (!supabase) return null;
 
-  const [gamesRows, reviewsRes, likeCountsRpc] = await Promise.all([
+  const [gamesRows, reviews, likeCountsRpc] = await Promise.all([
     fetchAllGamesFromDb(),
-    supabase
-      .from("reviews")
-      .select("id,user_id,game_id,rating,title,body,source,created_at,profiles(display_name,username,avatar_url)")
-      .order("created_at", { ascending: false }),
+    fetchAllReviewsWithAuthors(),
     supabase.rpc("get_review_like_counts"),
   ]);
-
-  // Respaldo si todavía no se corrió la migración que agrega la columna `source` en reviews
-  let reviewsRows: Array<Record<string, unknown>> | null = reviewsRes.data as Array<Record<string, unknown>> | null;
-  if (reviewsRes.error && reviewsRes.error.message.includes("source")) {
-    const fallback = await supabase
-      .from("reviews")
-      .select("id,user_id,game_id,rating,title,body,created_at,profiles(display_name,username,avatar_url)")
-      .order("created_at", { ascending: false });
-    reviewsRows = fallback.data as Array<Record<string, unknown>> | null;
-  }
 
   const games: Game[] | null =
     gamesRows && gamesRows.length > 0
@@ -198,30 +256,6 @@ export async function fetchGlobalData() {
           homeOrder: typeof g.home_order === "number" ? g.home_order : null,
         }))
       : null;
-
-  const reviews: Review[] | null = reviewsRows
-    ? reviewsRows.map((r) => {
-        const profRaw = r.profiles as
-          | { display_name?: string; username?: string; avatar_url?: string | null }
-          | Array<{ display_name?: string; username?: string; avatar_url?: string | null }>
-          | null;
-        const prof = Array.isArray(profRaw) ? profRaw[0] : profRaw;
-        const titleStr = String(r.title ?? "");
-        return {
-          id: String(r.id),
-          userId: String(r.user_id),
-          authorName: prof?.display_name ?? "Jugador",
-          authorUsername: prof?.username ?? "jugador",
-          authorAvatar: prof?.avatar_url ?? null,
-          gameId: Number(r.game_id),
-          rating: Number(r.rating),
-          title: titleStr,
-          body: String(r.body ?? ""),
-          source: parseReviewSource(r.source as string | undefined, titleStr),
-          createdAt: String(r.created_at),
-        };
-      })
-    : null;
 
   let likeCounts: Record<string, number> | null = null;
   if (!likeCountsRpc.error && Array.isArray(likeCountsRpc.data)) {

@@ -643,6 +643,11 @@ export function ScrollyProvider({ children }: { children: React.ReactNode }) {
         res.review!,
         ...prev.filter((r) => !(r.userId === profile.id && r.gameId === gameId)),
       ]);
+      try {
+        sessionStorage.removeItem(STORAGE_KEYS.swrCache);
+      } catch {
+        // ignore
+      }
       if (!options?.silent) notify(`Reseña guardada (${safeRating}/10 ★).`);
       return {};
     }
@@ -760,6 +765,11 @@ export function ScrollyProvider({ children }: { children: React.ReactNode }) {
         setReviews(prevReviews);
         notify(`No se pudo eliminar la reseña: ${error}`, "error");
         return;
+      }
+      try {
+        sessionStorage.removeItem(STORAGE_KEYS.swrCache);
+      } catch {
+        // ignore
       }
     } else {
       saveLocal(STORAGE_KEYS.reviews, prevReviews.filter((r) => r.id !== reviewId));
